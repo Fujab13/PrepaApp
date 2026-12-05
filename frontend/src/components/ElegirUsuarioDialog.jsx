@@ -48,7 +48,7 @@ export default function ElegirUsuarioDialog({
   if (!abierto) return null
 
   const tituloFinal = titulo || (pedirUsuario && pedirAviso ? 'Completa tu cuenta' : pedirAviso ? 'Aviso de privacidad' : 'Elige tu usuario')
-  const mensaje = pedirUsuario ? 'Así aparecerás en el ranking.' : 'Acéptalo para seguir usando PrepaApp.'
+  const mensaje = pedirUsuario ? 'Así aparecerás en el ranking.' : 'Acéptalo para seguir usando PrepaiQ.'
   const listo = (!pedirUsuario || estado === 'libre') && (!pedirAviso || aceptaAviso)
 
   const guardar = async () => {

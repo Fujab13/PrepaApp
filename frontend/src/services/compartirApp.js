@@ -15,7 +15,7 @@ export async function compartirEnlaceApp() {
   const url = window.location.origin
   if (navigator.share) {
     try {
-      await navigator.share({ title: 'PrepaApp', text: 'Estudia conmigo en PrepaApp', url })
+      await navigator.share({ title: 'PrepaiQ', text: 'Estudia conmigo en PrepaiQ', url })
       return true
     } catch (e) {
       if (e?.name === 'AbortError') return false

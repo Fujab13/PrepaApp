@@ -926,7 +926,7 @@ export default function TutoriasMaestro() {
               >
                 <PasosRegistro paso={3} color="#f97316" />
                 <p style={{ fontSize: 13, color: "var(--text)", lineHeight: 1.6, margin: 0 }}>
-                  El equipo de PrepaApp pausó temporalmente tu acceso al portal de maestros mientras revisa tu perfil.
+                  El equipo de PrepaiQ pausó temporalmente tu acceso al portal de maestros mientras revisa tu perfil.
                   En cuanto termine, tu acceso se restablece solo — no necesitas volver a registrarte.
                 </p>
                 <p style={{ fontSize: 12.5, color: "var(--text-muted)", margin: 0, lineHeight: 1.5 }}>
@@ -1107,7 +1107,7 @@ export default function TutoriasMaestro() {
 
               {!notificacionesSoportadas() && (
                 <p style={{ fontSize: 11.5, color: "var(--text-muted)", margin: 0, lineHeight: 1.5 }}>
-                  Este navegador no soporta notificaciones push (en iPhone: agrega PrepaApp a tu pantalla de inicio
+                  Este navegador no soporta notificaciones push (en iPhone: agrega PrepaiQ a tu pantalla de inicio
                   desde Safari y ábrela desde ahí para poder activarlas).
                 </p>
               )}

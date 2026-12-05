@@ -1,5 +1,5 @@
 OPERACIÓN FOLIO
-Campaña de marketing a costo $0 para PrepaApp
+Campaña de marketing a costo $0 para PrepaiQ
 ====================================================
 Formato: misión con fases secuenciales, como una campaña de videojuego.
 Cada fase se apoya en la anterior — no hace falta esperar a "tener presupuesto"
@@ -131,7 +131,7 @@ sin pagarles nada extra por hacerlo — ya tienen el incentivo (más alumnos
   1. Mándales un mensaje directo (no un aviso genérico) pidiéndoles que
      compartan su propio perfil (/perfil-profesor/:id) en sus redes o
      grupos de alumnos — es gratis para ellos y les trae más clases.
-  2. Sugiéreles un mensaje tipo: "Doy clases de [materia] por PrepaApp,
+  2. Sugiéreles un mensaje tipo: "Doy clases de [materia] por PrepaiQ,
      agenda directo aquí: [link a su perfil]". Dales el texto ya armado,
      entre menos fricción, más probable que lo usen.
   3. Reconoce públicamente (en tu Instagram/Facebook) al profesor mejor

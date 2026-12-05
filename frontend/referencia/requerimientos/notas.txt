@@ -65,7 +65,7 @@ Pasos:
    - Host / Puerto / Usuario / Password: los de arriba
    - Sender email: una dirección del dominio verificado (ej.
      no-reply@tudominio.com)
-   - Sender name: "PrepaApp"
+   - Sender name: "PrepaiQ"
 
 5. Probar: registrar una cuenta nueva con correo/contraseña y confirmar que
    el correo de confirmación llega (revisar spam la primera vez). Repetir
@@ -108,10 +108,10 @@ suspencion - Integración de Whapi.Cloud: grupo de WhatsApp por clase pagada
 
 Objetivo: cuando un alumno reserva y paga una clase de ofertas_maestro, se
 le agrega solo (sin que nadie tenga que invitarlo a mano) a un grupo de
-WhatsApp de esa clase — el profesor queda como admin, el número de PrepaApp
+WhatsApp de esa clase — el profesor queda como admin, el número de PrepaiQ
 (el que conecta el canal de Whapi) queda como dueño del grupo, el grupo
-tiene el logo de PrepaApp, y se llama:
-  <nombre que el profesor le dio a su oferta> <fecha de la clase> -PrepaApp
+tiene el logo de PrepaiQ, y se llama:
+  <nombre que el profesor le dio a su oferta> <fecha de la clase> -PrepaiQ
 Si el profesor no le puso nombre a su oferta, se usa el nombre de la materia.
 Es UN grupo por oferta (clase), no uno por alumno: todos los que reservan la
 misma clase entran al mismo grupo.
@@ -152,7 +152,7 @@ FALTA (esto SÍ lo tienes que hacer tú, fuera del código):
 3. Crear cuenta en whapi.cloud y crear un canal (channel):
    - En el Dashboard de Whapi, al crear el canal te va a pedir escanear un
      código QR con WhatsApp — hazlo desde el celular con el número oficial
-     de PrepaApp (necesita ser un número dedicado, con su propio SIM o al
+     de PrepaiQ (necesita ser un número dedicado, con su propio SIM o al
      menos no compartido con otro WhatsApp Web activo; si cierras sesión de
      WhatsApp Web en ese teléfono, el canal se desconecta).
    - Ese número queda como "dueño" (creator) de todos los grupos que cree el

@@ -30,7 +30,7 @@ import Celebracion from '../components/Celebracion'
 import FondoLogin from '../components/FondoLogin'
 import CasillaConsentimiento from '../components/CasillaConsentimiento'
 import CampoUsuario from '../components/CampoUsuario'
-import MarcaPrepaApp from '../components/MarcaPrepaApp'
+import MarcaPrepaiQ from '../components/MarcaPrepaiQ'
 import { sugerenciasSeguras, variacionesDeUsuario, usuarioDisponible, cambiarMiUsuario } from '../services/usuario'
 import { resolverAvatarUsuario } from '../utils/avatar'
 import { VERSION_AVISO } from '../data/avisoPrivacidad'
@@ -117,7 +117,7 @@ function Encabezado({ onAtras, esPrimero, total, indice }) {
       >
         {esPrimero ? <AiOutlineClose /> : <IoIosArrowBack />}
       </button>
-      <MarcaPrepaApp size={18} />
+      <MarcaPrepaiQ size={18} />
       {total > 1 && (
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 5 }} aria-label={`Paso ${indice + 1} de ${total}`}>
           {Array.from({ length: total }, (_, i) => (
@@ -199,7 +199,7 @@ function Credencial({ usuario, avatarSrc }) {
       </span>
       <div style={{ minWidth: 0 }}>
         <p style={{ margin: 0, fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#b9a4ec' }}>
-          Alumno PrepaApp
+          Alumno PrepaiQ
         </p>
         <p style={{
           margin: '2px 0 0', fontSize: '1.08rem', fontWeight: 800, letterSpacing: '-0.01em', color: 'var(--text)',

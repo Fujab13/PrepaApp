@@ -23,7 +23,7 @@ export const SECCIONES = [
   {
     titulo: 'Quién es responsable de tus datos',
     parrafos: [
-      `${RESPONSABLE.nombre}, con domicilio en ${RESPONSABLE.domicilio}, es responsable del uso y protección de tus datos personales en PrepaApp. Para cualquier tema de privacidad escríbenos a ${RESPONSABLE.correo}.`,
+      `${RESPONSABLE.nombre}, con domicilio en ${RESPONSABLE.domicilio}, es responsable del uso y protección de tus datos personales en PrepaiQ. Para cualquier tema de privacidad escríbenos a ${RESPONSABLE.correo}.`,
     ],
   },
   {
@@ -50,9 +50,9 @@ export const SECCIONES = [
     titulo: 'Quién más puede ver tus datos',
     lista: [
       'En el ranking semanal se muestran tu nombre de usuario y tus puntos (nunca tu correo).',
-      'Maestros verificados por PrepaApp pueden consultar tu informe (formulario de área, resultados del examen y progreso) buscándote por tu correo.',
+      'Maestros verificados por PrepaiQ pueden consultar tu informe (formulario de área, resultados del examen y progreso) buscándote por tu correo.',
       'El maestro de una tutoría que compres ve tu nombre, correo y teléfono para organizar la clase.',
-      'El equipo administrador de PrepaApp, para dar soporte.',
+      'El equipo administrador de PrepaiQ, para dar soporte.',
       'Proveedores que nos ayudan a operar: Supabase (base de datos y cuentas), Stripe (pagos), el servicio de alojamiento de la app, Google (solo si entras con Google) y Gravatar (para mostrar la foto ligada a tu correo, si tienes una; solo se le envía una huella cifrada del correo, no el correo).',
     ],
     parrafos: ['No vendemos tus datos personales.'],
@@ -60,7 +60,7 @@ export const SECCIONES = [
   {
     titulo: 'Si eres menor de edad',
     parrafos: [
-      'PrepaApp está pensada para estudiantes de preparatoria, muchos de ellos menores de 18 años. Si eres menor, necesitas que tu madre, padre o tutor autorice que uses la app y compartas tus datos. Ellos pueden pedirnos en cualquier momento ver, corregir o borrar tus datos.',
+      'PrepaiQ está pensada para estudiantes de preparatoria, muchos de ellos menores de 18 años. Si eres menor, necesitas que tu madre, padre o tutor autorice que uses la app y compartas tus datos. Ellos pueden pedirnos en cualquier momento ver, corregir o borrar tus datos.',
     ],
   },
   {

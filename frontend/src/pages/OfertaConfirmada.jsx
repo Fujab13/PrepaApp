@@ -77,7 +77,7 @@ function Recibo({ transaccion, oferta, user }) {
         <HiCheckCircle style={{ fontSize: "2.3rem", color: "var(--correct)", marginBottom: 8 }} />
         <p style={{ fontSize: 16, fontWeight: 800, color: "var(--text)", margin: 0 }}>Comprobante de reserva</p>
         <p style={{ fontSize: 11, color: "var(--text-muted)", margin: "2px 0 0", letterSpacing: 0.3 }}>
-          PrepaApp · Tutorías
+          PrepaiQ · Tutorías
         </p>
         <p style={{ fontSize: 13.5, fontWeight: 700, color: "var(--correct)", margin: "12px 0 0" }}>
           Folio #{folio}

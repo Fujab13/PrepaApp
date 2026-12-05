@@ -238,7 +238,7 @@ export default function PerfilProfesor() {
                     {perfil.nombre}
                   </p>
                   <p style={{ fontSize: 12, color: "var(--text-muted)", margin: "3px 0 0" }}>
-                    Profesor en PrepaApp
+                    Profesor en PrepaiQ
                   </p>
                   <p style={{ fontSize: 11, color: "var(--text-muted)", margin: "1px 0 0" }}>
                     Desde {fmtFecha(perfil.creado_en)}

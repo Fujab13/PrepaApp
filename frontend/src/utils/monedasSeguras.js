@@ -21,7 +21,8 @@
 const CLAVE_ESTADO = 'monedas_estado'
 const CLAVE_LEGACY_COINS = 'user_coins'
 const COINS_BIENVENIDA = 300
-const SAL = 'PrepaApp::monedas::2026'
+const SAL = 'PrepaiQ::monedas::2026'
+const SAL_ANTERIOR = 'PrepaApp::monedas::2026'
 
 function hash(texto) {
   // DJB2, síncrono y sin dependencias — no necesita ser criptográficamente
@@ -33,8 +34,8 @@ function hash(texto) {
   return h.toString(36)
 }
 
-function calcularFirma(coins, reclamadas) {
-  const cuerpo = `${coins}|${[...reclamadas].sort().join(',')}|${SAL}`
+function calcularFirma(coins, reclamadas, sal = SAL) {
+  const cuerpo = `${coins}|${[...reclamadas].sort().join(',')}|${sal}`
   return hash(cuerpo)
 }
 
@@ -53,7 +54,10 @@ export function leerEstado() {
       if (
         typeof coins === 'number' && Number.isFinite(coins) &&
         Array.isArray(reclamadas) &&
-        sig === calcularFirma(coins, reclamadas)
+        (
+          sig === calcularFirma(coins, reclamadas) ||
+          sig === calcularFirma(coins, reclamadas, SAL_ANTERIOR)
+        )
       ) {
         return { coins, reclamadas }
       }

@@ -3,7 +3,7 @@
   // sirve los archivos estáticos que genera "vite build" en dist/. Todo lo
   // dinámico (Stripe, auth, notificaciones) sigue viviendo en Supabase Edge
   // Functions — ver CLAUDE.md.
-  "name": "prepaapp",
+  "name": "prepaiq",
   "compatibility_date": "2026-09-19",
   "assets": {
     // Sin esto, entrar directo a una ruta de React Router (ej.

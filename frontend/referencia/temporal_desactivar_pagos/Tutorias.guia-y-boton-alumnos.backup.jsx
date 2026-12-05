@@ -14,7 +14,7 @@
 // ---------------------------------------------------------------------
 // 2) Constantes y componente de la guía rápida (iban antes de `OPCIONES`):
 
-const CLAVE_TUTORIAL_VISTO = "prepaapp_tutorial_tutorias_visto";
+const CLAVE_TUTORIAL_VISTO = "prepaiq_tutorial_tutorias_visto";
 
 const PASOS_TUTORIAL = [
   {

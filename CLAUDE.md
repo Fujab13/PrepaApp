@@ -1,4 +1,4 @@
-# PrepaApp
+# PrepaiQ
 
 React (`.jsx` / `.js`) on Vite, Supabase (Auth, PostgreSQL, and Storage), Stripe for payments, react-icons, KaTeX/LaTeX for formula rendering, Node.js, deployed on Vercel. **FORBIDDEN: Executing destructive scripts in Supabase (`TRUNCATE`, `DROP TABLE`, `delete()` without a `where` clause), deleting storage buckets, or overwriting database schemas; in case of migration or database conflicts, investigate and ask first—NEVER perform forced resets or delete tables in production or development.** Ensure mobile-first design (touch targets at least 44px). Routes and views in `src/pages/`, reusable UI components in `src/components/`, services and integrations in `src/services/`. Prefer adapting existing components over creating new ones. Environment variables: exclusively use `import.meta.env` for public variables (`VITE_*`) and NEVER expose private keys (`SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`) on the frontend. Educational material: Use only minimal dummy/test data when strictly necessary.
 
