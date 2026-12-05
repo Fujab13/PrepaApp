@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 
-const HISTORY_MARKER = '__prepaapp_back_dismiss'
+const HISTORY_MARKER = '__prepaiq_back_dismiss'
+const LEGACY_HISTORY_MARKER = '__prepaapp_back_dismiss'
 const layers = []
 let markerId = null
 let markerSequence = 0
@@ -41,10 +42,21 @@ function installPopstateListener() {
   listenerInstalled = true
 }
 
+function getHistoryMarker(state) {
+  return state?.[HISTORY_MARKER] ?? state?.[LEGACY_HISTORY_MARKER]
+}
+
 function agregarMarcador() {
-  const actual = window.history.state?.[HISTORY_MARKER]
+  const actual = getHistoryMarker(window.history.state)
   if (actual) {
     markerId = actual
+    if (!window.history.state?.[HISTORY_MARKER]) {
+      window.history.replaceState(
+        { ...window.history.state, [HISTORY_MARKER]: actual },
+        '',
+        window.location.href
+      )
+    }
     return
   }
 
@@ -79,7 +91,7 @@ export function useBackDismiss(abierto, alCerrar) {
 
       setTimeout(() => {
         if (layers.length > 0) return
-        if (window.history.state?.[HISTORY_MARKER] !== markerId) {
+        if (getHistoryMarker(window.history.state) !== markerId) {
           markerId = null
           return
         }

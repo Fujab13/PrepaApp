@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../services/supabaseClient'
-import MarcaPrepaApp from '../components/MarcaPrepaApp'
+import MarcaPrepaiQ from '../components/MarcaPrepaiQ'
 import FondoLogin from '../components/FondoLogin'
 
 import { AiOutlineClose, AiOutlineLoading3Quarters } from 'react-icons/ai'
@@ -94,7 +94,7 @@ export default function ActualizarPassword() {
         >
           <AiOutlineClose />
         </button>
-        <MarcaPrepaApp size={18} />
+        <MarcaPrepaiQ size={18} />
       </header>
 
       <main style={{ position: 'relative', flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center', boxSizing: 'border-box', padding: '28px 24px 32px', display: 'flex', flexDirection: 'column' }}>

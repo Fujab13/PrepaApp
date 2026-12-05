@@ -112,7 +112,7 @@ function ReciboQuincena({ grupo, nombre, onVolver }) {
           <div style={{ padding: "26px 20px 18px", textAlign: "center", borderBottom: "1px dashed var(--surface)" }}>
             <HiCheckCircle style={{ fontSize: "2.3rem", color: "#4f8ef7", marginBottom: 8 }} />
             <p style={{ fontSize: 16, fontWeight: 800, color: "var(--text)", margin: 0 }}>Recibo de ganancias</p>
-            <p style={{ fontSize: 11, color: "var(--text-muted)", margin: "2px 0 0", letterSpacing: 0.3 }}>PrepaApp · Tus ofertas</p>
+            <p style={{ fontSize: 11, color: "var(--text-muted)", margin: "2px 0 0", letterSpacing: 0.3 }}>PrepaiQ · Tus ofertas</p>
             <p style={{ fontSize: 13.5, fontWeight: 700, color: "#4f8ef7", margin: "12px 0 0" }}>Quincena {grupo.etiqueta}</p>
           </div>
 

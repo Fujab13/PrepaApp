@@ -20,10 +20,10 @@ self.addEventListener("push", (event) => {
   try {
     datos = event.data ? event.data.json() : {};
   } catch {
-    datos = { title: "PrepaApp", body: event.data ? event.data.text() : "" };
+    datos = { title: "PrepaiQ", body: event.data ? event.data.text() : "" };
   }
 
-  const titulo = datos.title || "PrepaApp";
+  const titulo = datos.title || "PrepaiQ";
   const opciones = {
     body: datos.body || "",
     // icon: mosaico morado completo; badge: Android usa solo la silueta

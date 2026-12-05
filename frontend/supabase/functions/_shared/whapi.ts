@@ -116,10 +116,10 @@ function nombreOferta(oferta: OfertaWhapi): string {
   return MATERIAS_LABEL[oferta.materia_id] ?? oferta.materia_id;
 }
 
-// "Nombre_que_el_profesor_dio_a_su_oferta + fecha clase + -PrepaApp"
+// "Nombre_que_el_profesor_dio_a_su_oferta + fecha clase + -PrepaiQ"
 function construirSubject(oferta: OfertaWhapi): string {
   const fecha = new Date(oferta.fecha_hora).toLocaleDateString("es-MX", { day: "numeric", month: "short" });
-  return `${nombreOferta(oferta)} ${fecha} -PrepaApp`.slice(0, 100);
+  return `${nombreOferta(oferta)} ${fecha} -PrepaiQ`.slice(0, 100);
 }
 
 // supabaseAdmin: cliente creado con SUPABASE_SERVICE_ROLE_KEY (bypassa RLS a
@@ -173,7 +173,7 @@ export async function agregarAlumnoAGrupoClase(supabaseAdmin: any, transaccionId
       return;
     }
 
-    // El canal de Whapi conectado con el número de PrepaApp crea el grupo,
+    // El canal de Whapi conectado con el número de PrepaiQ crea el grupo,
     // así que ese número queda como dueño (creator) automáticamente.
     const groupId = await crearGrupo(construirSubject(oferta), profesorWaId);
     await promoverAdmin(groupId, profesorWaId);

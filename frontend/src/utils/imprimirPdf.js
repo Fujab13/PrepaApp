@@ -14,7 +14,7 @@ function sinAcentos(texto) {
   return texto.normalize("NFD").replace(RE_DIACRITICOS, "");
 }
 
-/** "Informe de preparación", 2026-09-07T... → "PREPAAPP_INFORME_DE_PREPARACION_2026-09-07" */
+/** "Informe de preparación", 2026-09-07T... → "PREPAIQ_INFORME_DE_PREPARACION_2026-09-07" */
 export function nombrePdf(tipoReporte, fecha) {
   const d = fecha ? new Date(fecha) : new Date();
   const fechaIso = Number.isNaN(d.getTime()) ? new Date().toISOString().slice(0, 10) : d.toISOString().slice(0, 10);
@@ -22,7 +22,7 @@ export function nombrePdf(tipoReporte, fecha) {
     .replace(/[^a-zA-Z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "")
     .toUpperCase();
-  return `PREPAAPP_${slug}_${fechaIso}`;
+  return `PREPAIQ_${slug}_${fechaIso}`;
 }
 
 /** window.print() con el nombre de archivo sugerido puesto como document.title. */

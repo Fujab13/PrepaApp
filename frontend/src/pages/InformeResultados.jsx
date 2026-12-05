@@ -30,7 +30,7 @@ import { MATERIAS } from "../data/leccionesGratis";
 import { getTotalUnidades } from "../data/unidades";
 import { inputStyle } from "../utils/tutorias";
 import { imprimirComoPdf, nombrePdf } from "../utils/imprimirPdf";
-import MarcaPrepaApp from "../components/MarcaPrepaApp";
+import MarcaPrepaiQ from "../components/MarcaPrepaiQ";
 
 import { AiOutlineClose } from "react-icons/ai";
 import {
@@ -522,7 +522,7 @@ function PaginaFormulario({ formulario, navigate }) {
       <Topbar titulo="Informe de preparación" onSalir={() => navigate("/")} onImprimir={imprimir} />
       <main className="page-content-compact" style={{ flex: 1, paddingBottom: 40 }}>
         <div style={{ textAlign: "center", marginBottom: 20 }}>
-          <MarcaPrepaApp size={22} />
+          <MarcaPrepaiQ size={22} />
           <h1 style={{ margin: "8px 0 0", fontSize: 17, fontWeight: 800 }}>
             Informe de {datos.nombre || "Preparación Universitaria"}
           </h1>
@@ -554,7 +554,7 @@ function PaginaExamen({ examen, navigate }) {
       <Topbar titulo="Resultados del examen" onSalir={() => navigate("/")} onImprimir={imprimir} />
       <main className="page-content-compact" style={{ flex: 1, paddingBottom: 40 }}>
         <div style={{ textAlign: "center", marginBottom: 20 }}>
-          <MarcaPrepaApp size={22} />
+          <MarcaPrepaiQ size={22} />
           <h1 style={{ margin: "8px 0 0", fontSize: 17, fontWeight: 800 }}>
             Resultados de {nombre || "tu examen"}
           </h1>

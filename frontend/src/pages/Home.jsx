@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import MarcaPrepaApp from '../components/MarcaPrepaApp'
+import MarcaPrepaiQ from '../components/MarcaPrepaiQ'
 import { MATERIAS } from '../data/leccionesGratis'
 import { LIBROS } from '../data/libros'
 import { useProgreso } from '../hooks/useProgreso'
@@ -155,7 +155,7 @@ export default function Home() {
 
         </span>
 
-        <MarcaPrepaApp as="h1" size="1.4rem" />
+        <MarcaPrepaiQ as="h1" size="1.4rem" />
         <div className="page-topbar-actions">
           <button className="util-btn"
           title="Déjanos tu feedback"
@@ -310,7 +310,7 @@ export default function Home() {
     </a>
 
   </div>
-  <p style={{ margin: 0, fontSize: 13, opacity: 0.7 }}>© 2026 PrepaApp - Todos los derechos reservados</p>
+  <p style={{ margin: 0, fontSize: 13, opacity: 0.7 }}>© 2026 PrepaiQ - Todos los derechos reservados</p>
   <p style={{ margin: '-6px 0 0', fontSize: 12, opacity: 0.55 }}>Version 2.1.8</p>
 </footer>
     </div>

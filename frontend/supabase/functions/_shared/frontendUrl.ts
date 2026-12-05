@@ -24,7 +24,8 @@
 // cancel_url de Stripe. Ahora son hostnames exactos, uno por entorno real.
 const ORIGENES_PERMITIDOS = new Set([
   'prepa-app-iota.vercel.app',
-  'prepaapp.fujab13.workers.dev', // Cloudflare Workers — en pruebas junto a Vercel, ver referencia/requerimientos/notas.txt
+  'prepaapp.fujab13.workers.dev', // Host anterior, conservado para compatibilidad durante la transición.
+  'prepaiq.fujab13.workers.dev',
   'skid-uncolored-napped.ngrok-free.dev',
 ])
 

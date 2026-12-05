@@ -5,7 +5,7 @@
 // "Inicia sesión") se muestran de verdad.
 
 import { Skeleton, SkeletonPantalla } from '../Skeleton'
-import MarcaPrepaApp from '../MarcaPrepaApp'
+import MarcaPrepaiQ from '../MarcaPrepaiQ'
 
 export default function LoginSkeleton() {
   return (
@@ -15,7 +15,7 @@ export default function LoginSkeleton() {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px 0' }}>
         <Skeleton circle height={36} style={{ margin: 4 }} />
-        <MarcaPrepaApp size={18} />
+        <MarcaPrepaiQ size={18} />
       </div>
 
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '28px 24px 24px', gap: 22 }}>

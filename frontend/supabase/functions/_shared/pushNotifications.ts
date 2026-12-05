@@ -139,7 +139,7 @@ export async function notificarNuevoAlumno(supabaseAdmin: any, transaccionId: st
 // 3 días; se elige uno al azar por envío, no rotan en orden fijo.
 const MENSAJES_RECORDATORIO_ESTUDIO = [
   "Es buen momento para retomar tu estudio. Unos minutos hoy ya suman.",
-  "Un recordatorio rapido: sigue avanzando en tus lecciones de PrepaApp.",
+  "Un recordatorio rapido: sigue avanzando en tus lecciones de PrepaiQ.",
   "Tu progreso te espera. Dedica unos minutos hoy a repasar una leccion.",
   "La constancia rinde mas que la intensidad. Unos minutos de estudio hoy ya suman.",
   "Un repaso corto ahora te ayuda despues. Entra y sigue donde te quedaste.",
