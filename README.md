@@ -1,5 +1,4 @@
-# PrepaApp
-
+# PrepaiQ
 App de preparación para examen de admisión universitaria (estilo BUAP/EXANI-II): lecciones con preguntas, lecturas, examen de diagnóstico, tutorías 1:1 con profesores, tienda con monedas/pagos reales y un panel de administración.
 
 **Stack**: React (Vite) · Supabase (Auth, Postgres, Storage, Edge Functions) · Stripe (vía Edge Functions, nunca desde el cliente) · KaTeX/react-katex para fórmulas · react-icons. Sin backend propio: toda la lógica de servidor vive en Supabase (RPCs de Postgres + Deno Edge Functions).
