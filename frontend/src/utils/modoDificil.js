@@ -62,5 +62,5 @@ export function calcularTiempoLimiteDecimas(pregunta) {
   const segundos = palabras * SEGUNDOS_POR_PALABRA
   const segundosAcotados = Math.min(SEGUNDOS_MAXIMO, Math.max(SEGUNDOS_MINIMO, segundos))
 
-  return Math.round(segundosAcotados * 10) // décimas de segundo, mismo formato que tiempoRestante en Leccion.jsx
+  return Math.round(segundosAcotados * 20) // x2: décimas de segundo, mismo formato que tiempoRestante en Leccion.jsx
 }

@@ -13,11 +13,13 @@ import { obtenerRankingSemanal, obtenerMiPosicionSemanal } from "../services/ran
 import { construirTableroConBots } from "../utils/bots";
 import { useAuth } from "../context/AuthContext";
 import { RankingSemanalSkeleton } from "../components/skeletons/RankingSkeleton";
+import { resolverAvatarUsuario } from "../utils/avatar";
 
 import { PiChalkboardTeacher } from "react-icons/pi";
 import { AiOutlineClose } from "react-icons/ai";
 import { GiJewelCrown, GiQueenCrown } from "react-icons/gi";
 import { CgCrown } from "react-icons/cg";
+import { RiUser3Fill } from "react-icons/ri";
 
 // Oro/plata/bronce para los primeros 3 lugares; el resto usa los colores de
 // texto normales de la app. texto colorea tanto la corona del podio como el
@@ -81,6 +83,228 @@ function ColumnaPodio({ fila }) {
   );
 }
 
+function CredencialUsuario({ user, perfil, puntos }) {
+  const [avatarSrc, setAvatarSrc] = useState(null);
+  const [avatarError, setAvatarError] = useState(false);
+
+  useEffect(() => {
+    let cancelado = false;
+    setAvatarError(false);
+    resolverAvatarUsuario(user).then((src) => {
+      if (!cancelado) setAvatarSrc(src);
+    });
+    return () => { cancelado = true; };
+  }, [user]);
+
+  const nombre = perfil?.usuario ?? user?.email?.split("@")[0] ?? "Usuario";
+  const inicial = nombre.trim().charAt(0).toUpperCase() || "U";
+  const playerId = (user?.id ?? "PREPAIQ")
+    .replaceAll("-", "")
+    .slice(-8)
+    .toUpperCase();
+  const semana = new Intl.DateTimeFormat("es-MX", {
+    day: "2-digit",
+    month: "short",
+  }).format(new Date());
+  const nivel = puntos >= 1000 ? "BRILLANTE" : puntos >= 500 ? "CONSISTENTE" : puntos >= 250 ? "SOLIDO" : "BASICO";
+
+  return (
+    <div
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        minHeight: 174,
+        borderRadius: 14,
+        padding: 16,
+        background: "linear-gradient(135deg, #fff9ef 0%, #fff4f4 58%, #edf7ff 100%)",
+        border: "2px solid #7b5cbf",
+        boxShadow: "0 10px 22px -15px rgba(123,92,191,0.48), 0 0 0 3px rgba(255,255,255,0.86) inset",
+        color: "#252936",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          opacity: 0.14,
+          backgroundImage: "radial-gradient(circle, #7b5cbf 2px, transparent 2.5px), linear-gradient(135deg, transparent 76%, #ddd1f2 76%, #ddd1f2 78%, transparent 78%)",
+          backgroundSize: "34px 34px, 64px 64px",
+          pointerEvents: "none",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: 7,
+          height: "100%",
+          background: "#7b5cbf",
+          boxShadow: "0 0 12px rgba(123,92,191,0.35)",
+          pointerEvents: "none",
+        }}
+      />
+      <div style={{ position: "relative", display: "flex", alignItems: "flex-start", gap: 14 }}>
+        <div
+          style={{
+            width: 84,
+            height: 96,
+            borderRadius: 12,
+            overflow: "hidden",
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "linear-gradient(145deg, #dff3ff, #eee7f8)",
+            border: "3px solid #78c9ef",
+            boxShadow: "0 5px 14px rgba(79,155,197,0.18)",
+            color: "#7b5cbf",
+            fontSize: 28,
+            fontWeight: 900,
+          }}
+        >
+          {avatarSrc && !avatarError ? (
+            <img
+              src={avatarSrc}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={() => setAvatarError(true)}
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            />
+          ) : avatarSrc ? (
+            <span>{inicial}</span>
+          ) : (
+            <RiUser3Fill />
+          )}
+        </div>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, marginBottom: 7 }}>
+            <div style={{ minWidth: 0 }}>
+              <p style={{ margin: 0, fontSize: 8.5, fontWeight: 900, letterSpacing: "0.16em", color: "#7b5cbf", textTransform: "uppercase" }}>
+                PrepaiQ
+              </p>
+              <p style={{ margin: "2px 0 0", fontSize: 12.5, fontWeight: 900, letterSpacing: "0.03em", color: "#252936" }}>
+                POLÍMATA
+              </p>
+            </div>
+            <div
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: "50%",
+                flexShrink: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                border: "3px solid #2077c9",
+                boxShadow: "0 0 0 3px #dff3ff inset, 0 4px 10px rgba(32,119,201,0.22)",
+                background: "#2077c9",
+                fontSize: 7,
+                lineHeight: 1.08,
+                fontWeight: 900,
+                textAlign: "center",
+                color: "#ffffff",
+              }}
+            >
+            READY
+            </div>
+          </div>
+          <p style={{ margin: "0 0 2px", fontSize: 8, fontWeight: 800, letterSpacing: "0.12em", color: "#657083", textTransform: "uppercase" }}>Player / Callsign</p>
+          <p
+            title={nombre}
+            style={{
+              margin: 0,
+              maxWidth: "100%",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+              fontSize: 16,
+              lineHeight: 1.15,
+              fontWeight: 900,
+              color: "#252936",
+              textShadow: "0 2px 0 #ffffff",
+            }}
+          >
+            {nombre}
+          </p>
+        </div>
+      </div>
+      <div
+        style={{
+          position: "relative",
+          display: "grid",
+          gridTemplateColumns: "1.1fr 0.9fr",
+          gap: 8,
+          marginTop: 10,
+          paddingLeft: 98,
+        }}
+      >
+        <div>
+          <p style={{ margin: 0, fontSize: 7.5, fontWeight: 800, letterSpacing: "0.1em", color: "#657083", textTransform: "uppercase" }}>Player ID</p>
+          <p style={{ margin: "2px 0 0", fontSize: 10.5, fontWeight: 900, color: "#7b5cbf" }}>#{playerId}</p>
+        </div>
+        <div>
+          <p style={{ margin: 0, fontSize: 7.5, fontWeight: 800, letterSpacing: "0.1em", color: "#657083", textTransform: "uppercase" }}>Session / Date</p>
+          <p style={{ margin: "2px 0 0", fontSize: 10.5, fontWeight: 900, color: "#252936" }}>{semana}</p>
+        </div>
+      </div>
+      <div
+        style={{
+          position: "relative",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 10,
+          marginTop: 10,
+          paddingTop: 8,
+          borderTop: "1px dashed rgba(123,92,191,0.48)",
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <p style={{ margin: 0, fontSize: 7.5, fontWeight: 800, letterSpacing: "0.1em", color: "#657083", textTransform: "uppercase" }}>Class / Mode</p>
+          <p style={{ margin: "2px 0 0", fontSize: 9.5, fontWeight: 900, color: "#7b5cbf" }}>{nivel} · SOLITARIO</p>
+        </div>
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "baseline",
+            gap: 4,
+            padding: "5px 8px",
+            borderRadius: 8,
+            border: "1px solid #7b5cbf",
+            background: "#eee7f8",
+            flexShrink: 0,
+          }}
+        >
+          <span style={{ fontSize: 16, fontWeight: 950, color: "#252936" }}>{puntos}</span>
+          <span style={{ fontSize: 8.5, fontWeight: 900, color: "#7b5cbf" }}>PTS</span>
+        </div>
+      </div>
+      <div
+        style={{
+          position: "relative",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 10,
+          marginTop: 8,
+        }}
+      >
+        <div
+          aria-hidden="true"
+          style={{
+            width: 92,
+            height: 18,
+            background: "repeating-linear-gradient(90deg, #252936 0 2px, transparent 2px 4px, #252936 4px 5px, transparent 5px 8px)",
+            opacity: 0.72,
+          }}
+        />
+        <span style={{ fontSize: 8, fontWeight: 950, letterSpacing: "0.12em", color: "#7b5cbf" }}>MAYOR CANTIDAD DE PUNTOS</span>
+      </div>
+    </div>
+  );
+}
+
 // Bots mezclados con el ranking real (ver utils/bots.js): solo dan
 // sensación de movimiento/tráfico, nunca sacan a un alumno real del
 // tablero (construirTableroConBots lo garantiza).
@@ -118,18 +342,22 @@ function RankingSemanal() {
   const resto = ranking?.slice(3) ?? [];
 
   return (
-    <div
-      style={{
-        position: "relative",
-        overflow: "hidden",
-        borderRadius: "var(--radius)",
-        padding: "22px 16px 18px",
-        marginTop: 6,
-        background: "linear-gradient(135deg, var(--surface2), var(--surface))",
-        border: "0.5px solid var(--border)",
-        boxShadow: "0 4px 16px -10px rgba(0,0,0,0.6)",
-      }}
-    >
+    <>
+      {miPosicion && (
+        <CredencialUsuario user={user} perfil={perfil} puntos={miPosicion.puntos} />
+      )}
+      <div
+        style={{
+          position: "relative",
+          overflow: "hidden",
+          borderRadius: "var(--radius)",
+          padding: "22px 16px 18px",
+          marginTop: miPosicion ? 0 : 6,
+          background: "linear-gradient(135deg, var(--surface2), var(--surface))",
+          border: "0.5px solid var(--border)",
+          boxShadow: "0 4px 16px -10px rgba(0,0,0,0.6)",
+        }}
+      >
       {/* Resplandor decorativo: un solo círculo difuminado y tenue, puramente
           ambiental (pointerEvents none) — apenas insinúa que la sección es
           distinta a una tarjeta plana, sin el efecto "neón" que tenía antes. */}
@@ -140,32 +368,6 @@ function RankingSemanal() {
           Ranking Semanal
         </p>
       </div>
-
-      {/* "Tu puntaje": el ranking visible solo llega a 100 lugares, así que
-          esto deja ver el nombre y los puntos propios aunque el lugar real
-          quede muy por debajo del tablero, sin tener que buscarse en una
-          lista larguísima. Solo aparece con sesión y actividad esta
-          semana. */}
-      {miPosicion && (
-        <div
-          style={{
-            position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
-            padding: "12px 16px", marginBottom: 16, borderRadius: 14,
-            background: "linear-gradient(135deg, rgba(124,92,191,0.22), rgba(229,193,88,0.14))",
-            border: "1px solid rgba(229,193,88,0.35)",
-          }}
-        >
-          <span style={{ flexShrink: 0, fontSize: 12.5, fontWeight: 700, color: "var(--text)" }}>Tu puntaje esta semana</span>
-          <span style={{
-            fontSize: 14, fontWeight: 800, color: "#e9c86a",
-            maxWidth: "60%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-          }}>
-            {/* Mismo nombre que muestra obtener_ranking_semanal: el usuario
-                público del perfil (perfiles.usuario), nunca el correo. */}
-            {perfil?.usuario ?? "Tú"} · {miPosicion.puntos} pts
-          </span>
-        </div>
-      )}
 
       {error && <p style={{ fontSize: 13, color: "var(--wrong)", textAlign: "center", margin: 0 }}>{error}</p>}
 
@@ -208,7 +410,8 @@ function RankingSemanal() {
           ))}
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 

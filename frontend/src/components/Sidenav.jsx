@@ -269,9 +269,8 @@ export default function Sidenav({ open, onClose }) {
             <span style={{
               fontSize: '1.1rem',
               width: '32px', height: '32px',
-              background: 'rgba(59, 130, 246, 0.15)',
+              background: 'transparent',
               color: '#3b82f6',
-              borderRadius: '10px',
               display: 'flex', alignItems: 'center', justifyindex: 'center',
               justifyContent: 'center', flexShrink: 0
             }}>
@@ -290,9 +289,8 @@ export default function Sidenav({ open, onClose }) {
             <span style={{
               fontSize: '1.1rem',
               width: '32px', height: '32px',
-              background: 'rgba(245, 158, 11, 0.15)',
+              background: 'transparent',
               color: '#f59e0b',
-              borderRadius: '10px',
               display: 'flex', alignItems: 'center', justifyindex: 'center',
               justifyContent: 'center', flexShrink: 0
             }}>
@@ -311,9 +309,8 @@ export default function Sidenav({ open, onClose }) {
             <span style={{
               fontSize: '1.1rem',
               width: '32px', height: '32px',
-              background: 'rgba(16, 185, 129, 0.15)',
+              background: 'transparent',
               color: '#10b981',
-              borderRadius: '10px',
               display: 'flex', alignItems: 'center', justifyindex: 'center',
               justifyContent: 'center', flexShrink: 0
             }}>
@@ -332,9 +329,8 @@ export default function Sidenav({ open, onClose }) {
             <span style={{
               fontSize: '1.1rem',
               width: '32px', height: '32px',
-              background: 'rgba(124, 92, 191, 0.15)',
+              background: 'transparent',
               color: '#bf5c5c',
-              borderRadius: '10px',
               display: 'flex', alignItems: 'center', justifyindex: 'center',
               justifyContent: 'center', flexShrink: 0
             }}>
@@ -354,9 +350,8 @@ export default function Sidenav({ open, onClose }) {
             <span style={{
               fontSize: '1.1rem',
               width: '32px', height: '32px',
-              background: 'rgba(251, 146, 60, 0.15)',
+              background: 'transparent',
               color: '#fb923c',
-              borderRadius: '10px',
               display: 'flex', alignItems: 'center',
               justifyContent: 'center', flexShrink: 0
             }}>
@@ -376,9 +371,8 @@ export default function Sidenav({ open, onClose }) {
             <span style={{
               fontSize: '1.1rem',
               width: '32px', height: '32px',
-              background: 'rgba(124, 92, 191, 0.15)',
+              background: 'transparent',
               color: '#7c5cbf',
-              borderRadius: '10px',
               display: 'flex', alignItems: 'center', justifyindex: 'center',
               justifyContent: 'center', flexShrink: 0
             }}>
@@ -543,9 +537,8 @@ export default function Sidenav({ open, onClose }) {
                   <span style={{
                     fontSize: '0.95rem',
                     width: '26px', height: '26px',
-                    background: 'rgba(124, 92, 191, 0.15)',
+                    background: 'transparent',
                     color: '#7c5cbf',
-                    borderRadius: '8px',
                     display: 'flex', alignItems: 'center',
                     justifyContent: 'center', flexShrink: 0
                   }}>
@@ -572,9 +565,8 @@ export default function Sidenav({ open, onClose }) {
                   <span style={{
                     fontSize: '0.95rem',
                     width: '26px', height: '26px',
-                    background: 'rgba(79, 142, 247, 0.15)',
+                    background: 'transparent',
                     color: '#4f8ef7',
-                    borderRadius: '8px',
                     display: 'flex', alignItems: 'center',
                     justifyContent: 'center', flexShrink: 0
                   }}>

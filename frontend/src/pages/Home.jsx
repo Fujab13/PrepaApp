@@ -136,10 +136,10 @@ export default function Home() {
         <button onClick={() => setSidenavOpen(true)} className="page-topbar-btn" data-gamificacion="bajo">
           <RiMenuFill />
         </button>
-                
-         <span style={{ 
-          display: 'inline-flex', 
-          alignItems: 'center', 
+
+        <span className="home-logo-animado" style={{
+          display: 'inline-flex',
+          alignItems: 'center',
           justifyContent: 'center',
           opacity: 0.9
         }}>
@@ -155,7 +155,9 @@ export default function Home() {
 
         </span>
 
-        <MarcaPrepaiQ as="h1" size="1.4rem" />
+        <span className="home-marca-animada">
+          <MarcaPrepaiQ as="h1" size="1.4rem" />
+        </span>
         <div className="page-topbar-actions">
           <button className="util-btn"
           title="Déjanos tu feedback"

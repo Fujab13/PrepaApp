@@ -27,7 +27,7 @@ export default function AvisoPrivacidad() {
         <h2 className="page-topbar-title" style={{ fontSize: '1rem' }}>Aviso de privacidad</h2>
       </header>
 
-      <main className="page-content-compact" style={{ display: 'flex', flexDirection: 'column', gap: 22, paddingBottom: 48 }}>
+      <main className="page-content-compact" style={{ display: 'flex', flexDirection: 'column', gap: 22, paddingBottom: 48, textAlign: 'justify' }}>
         <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
           Última actualización: {fechaLegible}
         </p>
