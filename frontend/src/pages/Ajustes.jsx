@@ -1,8 +1,7 @@
 // Ajustes.jsx
 // Panel de opciones del usuario (botón de engrane junto al perfil en
 // Sidenav.jsx). "Música enriquecida" cambia la música generada por la lista
-// de .mp3 de src/assets/musica (ver MusicContext.jsx); se desbloquea
-// compartiendo la app 2 veces (services/compartirApp.js). "Tus datos": deja borrar los resultados del
+// de .mp3 de src/assets/musica (ver MusicContext.jsx). "Tus datos": deja borrar los resultados del
 // examen y el formulario de área guardados en Supabase — primer paso de
 // control de datos personales para alumnos que en su mayoría son menores.
 // Requiere sesión: sin ella no hay datos propios que mostrar.
@@ -12,12 +11,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useMusic } from '../context/MusicContext'
 import { contarMisDatos, borrarMisDatos } from '../services/misDatos'
-import {
-  COMPARTIDAS_REQUERIDAS,
-  compartirEnlaceApp,
-  leerProgresoCompartir,
-  guardarProgresoCompartir,
-} from '../services/compartirApp'
+import { compartirEnlaceApp } from '../services/compartirApp'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ElegirUsuarioDialog from '../components/ElegirUsuarioDialog'
 import RecordatoriosAjustes from '../components/RecordatoriosAjustes'
@@ -61,28 +55,15 @@ export default function Ajustes() {
   const [editandoUsuario, setEditandoUsuario] = useState(false)
   const music = useMusic()
   const hayCanciones = music.totalCanciones > 0
-  const [compartidas, setCompartidas] = useState(0)
   const [volumenAbierto, setVolumenAbierto] = useState(false)
 
-  useEffect(() => {
-    if (user) setCompartidas(leerProgresoCompartir(user.id).compartidas)
-  }, [user])
-
-  const bloqueada = !hayCanciones || !music.desbloqueada
+  const bloqueada = !hayCanciones
 
   const compartir = async () => {
     try {
-      if (!(await compartirEnlaceApp())) return
+      await compartirEnlaceApp()
     } catch {
-      return // ni compartir ni copiar funcionaron: no cuenta
-    }
-    // Ya desbloqueada, el botón sigue para compartir por gusto: no cuenta.
-    if (music.desbloqueada) return
-    const n = Math.min(compartidas + 1, COMPARTIDAS_REQUERIDAS)
-    setCompartidas(n)
-    guardarProgresoCompartir(user.id, { compartidas: n })
-    if (n >= COMPARTIDAS_REQUERIDAS) {
-      if (!music.esperandoDesbloqueo) music.iniciarEsperaDesbloqueo()
+      return
     }
   }
 
@@ -188,7 +169,7 @@ export default function Ajustes() {
                 type="button"
                 onClick={compartir}
                 title="Compartir"
-                aria-label={music.desbloqueada ? 'Compartir' : `Compartir (${compartidas} de ${COMPARTIDAS_REQUERIDAS})`}
+                aria-label="Compartir"
                 style={{
                   width: 44, height: 44, borderRadius: '50%', flexShrink: 0, position: 'relative',
                   border: '1px solid var(--border)', background: 'transparent',
@@ -197,15 +178,6 @@ export default function Ajustes() {
                 }}
               >
                 <RiShareForwardLine />
-                {/* Progreso hacia el desbloqueo, como insignia en la esquina. */}
-                {!music.desbloqueada && (
-                  <span style={{
-                    position: 'absolute', top: -6, right: -8, padding: '1px 5px', borderRadius: 999,
-                    background: '#4f8ef7', color: '#fff', fontSize: '0.62rem', fontWeight: 700, lineHeight: 1.4,
-                  }}>
-                    {compartidas}/{COMPARTIDAS_REQUERIDAS}
-                  </span>
-                )}
               </button>
             )}
             <button
@@ -268,7 +240,7 @@ export default function Ajustes() {
                     value={music.volumenes[tipo]}
                     onChange={e => music.cambiarVolumen(tipo, Number(e.target.value))}
                     // La voz no suena sola en Ajustes: al soltar se oye una muestra.
-                    onPointerUp={tipo === 'tts' ? () => hablarTexto('Así se escucha la voz.') : undefined}
+                    onPointerUp={tipo === 'tts' ? () => hablarTexto('ABC') : undefined}
                     style={{ width: '100%', height: 44, margin: 0, accentColor: '#4f8ef7', cursor: 'pointer' }}
                   />
                 </label>
