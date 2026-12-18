@@ -8,6 +8,15 @@ import { useAuth } from '../context/AuthContext'
 // con getTotalUnidades() y ese es el que realmente se usa.
 const MAX_UNIDADES_RESPALDO = 26
 
+// Migración visual tras retirar la unidad introductoria de Español:
+// el progreso antiguo tenía unidad 1 = tutorial y unidad 2 = primer contenido.
+// Restar una unidad conserva una ubicación equivalente sin exponer el tutorial.
+function normalizarUnidadEspañol(materiaId, unidad) {
+  return materiaId === 'espanol'
+    ? Math.max(1, unidad - (unidad > 1 ? 1 : 0))
+    : unidad
+}
+
 // `soloLocal`: el avance vive solo en este dispositivo, con su propia clave
 // (Modo conceptos, ver utils/modoConceptos.js): no toca progreso_usuario ni el
 // progreso de la lección normal, aunque haya sesión.
@@ -32,7 +41,7 @@ export function useProgreso(materiaId, totalUnidades = MAX_UNIDADES_RESPALDO, { 
         .maybeSingle()
         .then(({ data }) => {
           if (data) {
-            setUnidad(data.unidad_actual ?? 1)
+            setUnidad(normalizarUnidadEspañol(materiaId, data.unidad_actual ?? 1))
             setElemento(data.elemento_actual ?? 0)
           } else {
             setUnidad(1)
@@ -45,7 +54,7 @@ export function useProgreso(materiaId, totalUnidades = MAX_UNIDADES_RESPALDO, { 
       if (raw) {
         try {
           const { unidad_actual, elemento_actual } = JSON.parse(raw)
-          setUnidad(unidad_actual ?? 1)
+          setUnidad(normalizarUnidadEspañol(materiaId, unidad_actual ?? 1))
           setElemento(elemento_actual ?? 0)
         } catch {
           setUnidad(1)

@@ -1,13 +1,4 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
-import { useAuth } from './AuthContext'
-import {
-  COMPARTIDAS_REQUERIDAS,
-  ESPERA_DESBLOQUEO_MS,
-  marcarAppCompartida,
-  leerProgresoCompartir,
-  guardarProgresoCompartir,
-  borrarProgresoCompartir,
-} from '../services/compartirApp'
 import { leerVolumenTts, guardarVolumenTts } from '../utils/tts'
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -522,7 +513,11 @@ function iniciarListaReproduccion(ctx, destino, canciones, alFallar) {
 export function MusicProvider({ children }) {
   const [muted, setMuted] = useState(() => localStorage.getItem(STORAGE_KEY) === 'true')
   const [enriquecida, setEnriquecida] = useState(
-    () => CANCIONES.length > 0 && localStorage.getItem(STORAGE_KEY_ENRIQUECIDA) === 'true'
+    () => {
+      if (CANCIONES.length === 0) return false
+      const guardado = localStorage.getItem(STORAGE_KEY_ENRIQUECIDA)
+      return guardado === null ? true : guardado === 'true'
+    }
   )
   // Si la lista falla se cae al motor generativo sin tocar la preferencia guardada.
   const [falloLista, setFalloLista] = useState(false)
@@ -538,43 +533,8 @@ export function MusicProvider({ children }) {
   const mutedRef = useRef(muted)
   mutedRef.current = muted
 
-  // Requiere haber compartido la app (perfiles.compartio_app, ver
-  // pages/Ajustes.jsx); sin sesión o sin eso, suena la música generada.
-  const { user, perfil, refrescarPerfil } = useAuth()
-  const desbloqueada = perfil?.compartio_app === true
+  const desbloqueada = true
   const usarLista = enriquecida && desbloqueada && !falloLista && CANCIONES.length > 0
-
-  // Tras compartir 2 veces, espera 2 min y desbloquea. Vive aquí (no en
-  // Ajustes) para que se cumpla aunque el usuario salga de esa página.
-  const [esperaDesde, setEsperaDesde] = useState(null)
-  useEffect(() => {
-    setEsperaDesde(user ? leerProgresoCompartir(user.id).desde : null)
-  }, [user])
-
-  useEffect(() => {
-    if (!user || desbloqueada || !esperaDesde) return
-    const restante = Math.max(0, esperaDesde + ESPERA_DESBLOQUEO_MS - Date.now())
-    const t = setTimeout(async () => {
-      try {
-        await marcarAppCompartida()
-        await refrescarPerfil()
-        borrarProgresoCompartir(user.id)
-        setEsperaDesde(null)
-        cambiarEnriquecida(true)
-      } catch (e) {
-        console.error('[Música] No se pudo desbloquear:', e?.message)
-      }
-    }, restante)
-    return () => clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, desbloqueada, esperaDesde])
-
-  function iniciarEsperaDesbloqueo() {
-    if (!user) return
-    const desde = Date.now()
-    guardarProgresoCompartir(user.id, { compartidas: COMPARTIDAS_REQUERIDAS, desde })
-    setEsperaDesde(desde)
-  }
 
   useEffect(() => {
     const AudioContextCtor = window.AudioContext || window.webkitAudioContext
@@ -689,7 +649,7 @@ export function MusicProvider({ children }) {
     <MusicContext.Provider value={{
       muted, toggleMuted, hayMusica: true,
       enriquecida: enriquecida && desbloqueada, cambiarEnriquecida, totalCanciones: CANCIONES.length,
-      desbloqueada, esperandoDesbloqueo: !!esperaDesde && !desbloqueada, iniciarEsperaDesbloqueo,
+      desbloqueada,
       volumenes, cambiarVolumen,
     }}>
       {children}

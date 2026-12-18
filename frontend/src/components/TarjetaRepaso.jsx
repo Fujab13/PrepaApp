@@ -73,7 +73,7 @@ function calcularFraccionFuera(dx, dy, anchoContenedor, altoContenedor) {
   return { fueraX, fueraY, haciaIzquierda: dx < 0, haciaAbajo: dy > 0 }
 }
 
-export default function TarjetaRepaso({ pregunta, estados, respondido, color, onResponder, leyendo, onLeer, lecturaAutomatica, onAlternarLecturaAutomatica, onExplicar, pista = false }) {
+export default function TarjetaRepaso({ pregunta, estados, respondido, color, onResponder, leyendo, onLeer, lecturaAutomatica, onAlternarLecturaAutomatica, onExplicar, pista = false, modoDificil = false, porcentajeTiempo = 100, colorTiempo = 'transparent' }) {
   const contenedorRef = useRef(null)
   const arrastreRef = useRef(null) // { inicioX, inicioY, activo }
 
@@ -207,6 +207,29 @@ export default function TarjetaRepaso({ pregunta, estados, respondido, color, on
         border: '1px solid rgba(255,255,255,0.07)',
       }}
     >
+      {modoDificil && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 5,
+            background: '#111',
+            zIndex: 20,
+            overflow: 'hidden',
+          }}
+        >
+          <div style={{
+            height: '100%',
+            width: `${porcentajeTiempo}%`,
+            minWidth: porcentajeTiempo <= 1 ? 1 : 0,
+            background: porcentajeTiempo <= 1 ? '#111' : colorTiempo,
+            transition: 'width 0.1s linear, background 0.2s ease',
+          }} />
+        </div>
+      )}
       {zonas.map(z => (
         <Zona
           key={z.id}

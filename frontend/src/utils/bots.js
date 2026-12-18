@@ -28,7 +28,7 @@
 //   6. calcularPosicionGlobal() deja mostrarle a un alumno su lugar real
 //      aunque quede muy por debajo del tablero visible.
 
-const NOMBRES = [
+const NOMBRES_HISPANOS = [
   'ana', 'maria', 'jose', 'luis', 'carlos', 'juan', 'miguel', 'diego',
   'fernanda', 'valeria', 'daniela', 'andrea', 'paola', 'sofia', 'ximena',
   'alejandro', 'ricardo', 'javier', 'roberto', 'eduardo', 'gerardo',
@@ -39,6 +39,13 @@ const NOMBRES = [
   'victor', 'adrian', 'brandon', 'kevin', 'jonathan', 'estefania',
   'melissa', 'jacqueline', 'cesar', 'ivan', 'mariana', 'perla',
   'abigail', 'daniel', 'omar', 'erick', 'yesenia', 'liliana',
+]
+
+const NOMBRES_ESTADOUNIDENSES = [
+  'ethan', 'liam', 'noah', 'oliver', 'elijah', 'james', 'benjamin', 'lucas',
+  'mason', 'henry', 'jack', 'leo', 'levi', 'theo', 'sebastian', 'jackson',
+  'emma', 'olivia', 'ava', 'sophia', 'mia', 'isabella', 'amelia', 'harper',
+  'evelyn', 'abigail', 'ella', 'scarlett', 'grace', 'chloe', 'zoey', 'nora',
 ]
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -58,65 +65,21 @@ const NOMBRES = [
 // `cantidad`, el resto de las filas se completa con el generador
 // automático para no quedarse corto; el orden y a quién le toca qué
 // puntaje siempre se decide al azar (con semilla semanal, ver arriba).
-const NOMBRES_PERSONALIZADOS = `
-fujab14
-xtu
-elpelons3001
-akiraNakamura
-rmtz_89
-pablo1992m
-gggx12
-mariaceleste_99
-jko092
-insanopvppvpmx
-elena.rdz21
-wxt33
-luis_fer88
-osopanda123
-ana.perez.mty
-juancarlos1985
-qwe_asd1
-tomas_shelby
-cxz90
-diana_laura_7
-roberto.c.99
-felipe_mza
-sr_gato22
-bnjm1990
-sofsofiaghioqeth
-ximena.gtz
-yoshi_k33
-mikinator90
-alberto_ruiz_2018
-kyle.broflov
-juanperez1992
-asdfg_qwe
-miguel.angel.23
-tq_m123
-suleymangc
-elgato_volador
-mariobros_88
-jessica.mendez1
-lucia_fer1995
-juanillo_99
-ana_pau_89
-beto.rmz
-camila.septo
-dani.ela.99
-eduardovilla99
-ferchoMio
-gaby_gomez
-hugosanchez9
-rodrigo_mty
-valeria_cruz01
-`.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean)
+const NOMBRES_PERSONALIZADOS = ``.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean)
 // ─────────────────────────────────────────────────────────────────────────
 
-const APELLIDOS = [
+const APELLIDOS_HISPANOS = [
   'garcia', 'hernandez', 'martinez', 'lopez', 'gonzalez', 'perez',
   'rodriguez', 'sanchez', 'ramirez', 'flores', 'torres', 'diaz',
   'morales', 'ortiz', 'gutierrez', 'mendoza', 'ruiz', 'castillo',
   'jimenez', 'romero', 'vazquez', 'reyes', 'aguilar', 'cruz', 'medina',
+]
+
+const APELLIDOS_ESTADOUNIDENSES = [
+  'smith', 'johnson', 'brown', 'jones', 'miller', 'davis',
+  'wilson', 'anderson', 'thomas', 'taylor', 'moore', 'jackson',
+  'martin', 'lee', 'walker', 'hall', 'allen', 'young', 'king', 'wright',
+  'scott', 'green', 'baker', 'adams', 'nelson', 'hill', 'campbell',
 ]
 
 // PRNG determinista chico (mulberry32): con la misma semilla siempre da la
@@ -152,7 +115,7 @@ function semillaSemanal() {
 const CANTIDAD_BOTS_VITRINA = 120
 
 // Cuántos lugares se muestran en el tablero (antes 25).
-const LIMITE_TABLERO = 100
+const LIMITE_TABLERO = 50
 
 // Tamaño de la población total de bots "simulada" (con nombre + sin
 // nombre) que se usa SOLO para calcular en qué posición global quedaría un
@@ -195,8 +158,9 @@ function barajar(rand, lista) {
 // tipo "carlosmendoza04", no como un apodo con un número suelto tipo
 // "juanito26").
 function generarNombreFalso(rand) {
-  const nombre = elegir(rand, NOMBRES)
-  const apellido = elegir(rand, APELLIDOS)
+  const esEstadounidense = rand() < 0.5
+  const nombre = elegir(rand, esEstadounidense ? NOMBRES_ESTADOUNIDENSES : NOMBRES_HISPANOS)
+  const apellido = elegir(rand, esEstadounidense ? APELLIDOS_ESTADOUNIDENSES : APELLIDOS_HISPANOS)
   const conNumero = rand() < 0.4
   // Alumnos de prepa/bachillerato hoy: nacidos aprox. 2003-2011 — dos
   // dígitos de año de nacimiento, no un número arbitrario.

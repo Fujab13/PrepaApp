@@ -149,6 +149,7 @@ export default function Leccion() {
   // sobreescribe casi de inmediato, nunca se usa un cronómetro fijo de ahí
   // en adelante.
   const [tiempoRestante, setTiempoRestante] = useState(220)
+  const [tiempoLimite, setTiempoLimite] = useState(220)
   const tamanoUnidad = modoConceptos ? PREGUNTAS_POR_UNIDAD_CONCEPTOS : modoDificil ? PREGUNTAS_POR_UNIDAD_DIFICIL : PREGUNTAS_POR_UNIDAD
   const preguntasPool = materia
     ? (modoConceptos
@@ -294,14 +295,12 @@ export default function Leccion() {
   useEffect(() => {
     // Se inicializa una sola vez, ya con la unidad real cargada (no la 1 por
     // defecto mientras useProgreso todavía no resuelve): si el alumno ya
-    // tiene una preferencia guardada, se respeta; si no, arranca activada
-    // solo en la unidad 1 de Español (el tutorial) y apagada en cualquier
-    // otro caso.
+    // tiene una preferencia guardada, se respeta; si no, arranca apagada.
     if (autoLecturaInicializadaRef.current) return
     if (cargando || cargandoProgreso || !materia) return
 
     const guardada = leerPreferenciaAutoLectura()
-    setLecturaAutomatica(guardada !== null ? guardada : (materiaId === 'espanol' && unidad === 1 && !modoConceptos))
+    setLecturaAutomatica(guardada !== null ? guardada : false)
     autoLecturaInicializadaRef.current = true
   }, [cargando, cargandoProgreso, materia, materiaId, unidad])
 
@@ -414,10 +413,12 @@ export default function Leccion() {
       ? (colaRepaso[0] || null)
       : (cola.length > 0 ? getPreguntasDeUnidad(preguntasPool, unidad, tamanoUnidad)[cola[0]] : null)
 
+    const limiteActual = calcularTiempoLimiteDecimas(preguntaActual)
+    setTiempoLimite(limiteActual)
     if (restaurandoSesionRef.current) {
       restaurandoSesionRef.current = false
     } else {
-      setTiempoRestante(calcularTiempoLimiteDecimas(preguntaActual))
+      setTiempoRestante(limiteActual)
     }
 
     const id = setInterval(() => {
@@ -591,8 +592,6 @@ export default function Leccion() {
   const pregunta  = enRepaso
     ? (colaRepaso[0] || null)
     : (idxActual !== null ? preguntas[idxActual] : null)
-  const tutorialNavegacion = materiaId === 'espanol' && unidad === 1 && !enRepaso && idxActual === 4
-
   if (cargando || cargandoProgreso || !colaLista || preguntas.length === 0 || !pregunta) {
     if (!errorCarga) return <LeccionSkeleton color={materia?.color} icono={materia?.icono} />
     return (
@@ -631,6 +630,14 @@ export default function Leccion() {
   const tieneOpciones      = Array.isArray(pregunta.opciones) && pregunta.opciones.length > 0
   const tieneCorrecta      = typeof pregunta.correcta === 'number'
   const tienePreguntaTexto = typeof pregunta.pregunta === 'string' && pregunta.pregunta.trim() !== ''
+  const porcentajeTiempo = modoDificil && tiempoLimite > 0
+    ? Math.max(1, Math.min(100, (tiempoRestante / tiempoLimite) * 100))
+    : 100
+  const colorTiempo = tiempoRestante <= 50
+    ? 'var(--wrong)'
+    : tiempoRestante <= 100
+      ? '#f59e0b'
+      : materia.color
   const avanceDirecto      = !enRepaso && !tieneOpciones
   const esErrorAnterior    = errorAnteriorVisible
 
@@ -675,14 +682,6 @@ export default function Leccion() {
     setCelebrando(true)
     triggerVibration('celebracion')
     setTimeout(() => {
-      // La unidad 1 de Español es el tutorial de la app y arranca con
-      // lectura automática por default (ver el efecto de inicialización más
-      // arriba); al terminarla, se apaga para que el resto de las lecciones
-      // vuelvan al comportamiento normal (leer solo al tocar el botón de TTS).
-      if (materiaId === 'espanol' && unidad === 1 && !modoConceptos) {
-        setLecturaAutomatica(false)
-        guardarPreferenciaAutoLectura(false)
-      }
 
       // Guarda el progreso en segundo plano (sin esperarlo) y, en vez de
       // navegar de inmediato como antes, muestra el minijuego del radar
@@ -938,7 +937,6 @@ export default function Leccion() {
   }
 
   function omitirUnidad() {
-    if (materiaId === 'espanol' && unidad === 1) return
     setConfirmacion({
       titulo: 'Omitir unidad',
       mensaje: `Esto te adelantará a la unidad ${unidad + 1} sin terminar la unidad actual.`,
@@ -1031,7 +1029,7 @@ export default function Leccion() {
           <button
             onClick={() => setMenuAbierto(v => !v)}
             title="Navegación rápida"
-            className={`page-topbar-btn${tutorialNavegacion ? ' leccion-navegacion-tutorial' : ''}`}
+            className="page-topbar-btn"
             data-gamificacion="bajo"
             style={{
               fontSize: '1.35rem',
@@ -1128,15 +1126,13 @@ export default function Leccion() {
                   onClick={() => { setMenuAbierto(false); omitirUnidad() }}
                   title="Omitir unidad"
                   className="util-btn"
-                  disabled={materiaId === 'espanol' && unidad === 1}
                   style={{
                     width: 44, height: 44,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     borderRadius: 10,
                     background: 'var(--surface)',
-                    color: materiaId === 'espanol' && unidad === 1 ? 'var(--text-muted)' : 'var(--wrong)',
+                    color: 'var(--wrong)',
                     fontSize: '1.1rem',
-                    opacity: materiaId === 'espanol' && unidad === 1 ? 0.4 : 1,
                   }}
                 >
                   <MdSkipNext />
@@ -1372,6 +1368,9 @@ export default function Leccion() {
               onAlternarLecturaAutomatica={alternarLecturaAutomatica}
               onExplicar={explicarConIA}
               pista={pistaActiva && tieneCorrecta && !respondido}
+              porcentajeTiempo={modoDificil ? porcentajeTiempo : 100}
+              colorTiempo={modoDificil ? colorTiempo : 'transparent'}
+              modoDificil={modoDificil}
             />
           </div>
         </>
@@ -1388,6 +1387,8 @@ export default function Leccion() {
 
           {tienePreguntaTexto && (
             <div style={{
+              position: 'relative',
+              overflow: 'hidden',
               background: 'linear-gradient(135deg, var(--surface2), var(--surface))',
               borderRadius: 6,
               padding: '18px 20px',
@@ -1474,6 +1475,28 @@ export default function Leccion() {
                   </span>
                 </button>
               </div>
+              {modoDificil && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 5,
+                    background: '#111',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <div style={{
+                    height: '100%',
+                    width: `${porcentajeTiempo}%`,
+                    minWidth: porcentajeTiempo <= 1 ? 1 : 0,
+                    background: porcentajeTiempo <= 1 ? '#111' : colorTiempo,
+                    transition: 'width 0.1s linear, background 0.2s ease',
+                  }} />
+                </div>
+              )}
             </div>
           )}
 

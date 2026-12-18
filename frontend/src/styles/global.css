@@ -572,6 +572,8 @@ display: flex;
 }
 
 .page-topbar-btn {
+  position: relative;
+  z-index: 20;
   background: transparent;
   border: none;
   color: var(--text);
@@ -594,6 +596,62 @@ display: flex;
   align-items: center;
   gap: 8px;
   margin-left: auto;
+}
+
+.home-logo-animado {
+  display: inline-flex;
+  pointer-events: none;
+  transform-origin: center;
+  animation: home-logo-entrada-salida 2.4s ease-in-out both;
+  will-change: transform, opacity;
+}
+
+.home-marca-animada {
+  display: inline-flex;
+  pointer-events: none;
+  animation: home-marca-reemplaza-logo 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+@keyframes home-logo-entrada-salida {
+  0% {
+    transform: translateX(-8px) scale(0.86) rotate(-8deg);
+    opacity: 0;
+  }
+  18% {
+    transform: translateX(0) scale(1.12) rotate(5deg);
+    opacity: 0.9;
+  }
+  32% {
+    transform: scale(0.96) rotate(-3deg);
+  }
+  48%, 58% {
+    transform: scale(1.04) rotate(3deg);
+  }
+  72%, 82% {
+    transform: translateX(0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(-38px) scale(0.82);
+    opacity: 0;
+  }
+}
+
+@keyframes home-marca-reemplaza-logo {
+  0%, 82% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-38px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-logo-animado,
+  .home-marca-animada {
+    animation: none;
+  }
 }
 
 /* Guia visual de "como traducir" (GoogleTranslateButton.jsx): ya no se usa
