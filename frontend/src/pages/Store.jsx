@@ -7,7 +7,7 @@ import { useBackDismiss } from '../hooks/useBackDismiss'
 import { supabase } from '../services/supabaseClient'
 
 import { MdToken } from 'react-icons/md'
-import { HiCheckCircle, HiOutlineShoppingBag } from 'react-icons/hi2'
+import { HiCheckCircle, HiOutlineShoppingBag, HiChevronDown, HiChevronUp } from 'react-icons/hi2'
 import { AiOutlineClose } from "react-icons/ai";
 import { HiOutlineMinus, HiOutlinePlus, HiOutlineXMark } from 'react-icons/hi2'
 import { PiShoppingCartSimpleFill } from "react-icons/pi";
@@ -91,6 +91,16 @@ export default function Store() {
   const [loadingId, setLoadingId] = useState(null)
   const [compraMonedasPendiente, setCompraMonedasPendiente] = useState(null)
   const [cantidadCompra, setCantidadCompra] = useState(1)
+  const [descripcionesAbiertas, setDescripcionesAbiertas] = useState(() => new Set())
+
+  function alternarDescripcion(productoId) {
+    setDescripcionesAbiertas(previas => {
+      const siguiente = new Set(previas)
+      if (siguiente.has(productoId)) siguiente.delete(productoId)
+      else siguiente.add(productoId)
+      return siguiente
+    })
+  }
 
   // Panel de pruebas (solo admin): oculto para cualquier otra cuenta, ni
   // siquiera con un cursor distinto al tocar el saldo — no hay pista visual
@@ -149,6 +159,7 @@ export default function Store() {
     const owned = ownsItem(item.id)
     const isLoading = loadingId === item.id
     const esGratis = item.priceMXN === 0
+    const descripcionAbierta = descripcionesAbiertas.has(item.id)
 
     return (
       <div
@@ -202,9 +213,29 @@ export default function Store() {
             <p style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--text)', margin: 0, lineHeight: 1.3 }}>
               {item.nombre}
             </p>
-            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '3px 0 0', lineHeight: 1.4 }}>
-              {item.descripcion}
-            </p>
+            {item.descripcion && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => alternarDescripcion(item.id)}
+                  aria-expanded={descripcionAbierta}
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 4,
+                    marginTop: 6, padding: 0, border: 'none', background: 'transparent',
+                    color: 'var(--text-muted)', fontSize: '0.72rem', fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {descripcionAbierta ? 'Ocultar' : 'Descripción'}
+                  {descripcionAbierta ? <HiChevronUp /> : <HiChevronDown />}
+                </button>
+                {descripcionAbierta && (
+                  <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '6px 0 0', maxWidth: '92%', lineHeight: 1.45 }}>
+                    {item.descripcion}
+                  </p>
+                )}
+              </>
+            )}
           </div>
         </div>
 
@@ -265,6 +296,7 @@ export default function Store() {
     // ese tema en vez de quedar inerte con "propietario".
     const esTema = Boolean(item.temaId)
     const temaEstaActivo = esTema && temaActivo === item.temaId
+    const descripcionAbierta = descripcionesAbiertas.has(item.id)
 
     const iconColor = item.type === 'coins' ? '#facc15' : '#7c5cbf'
     const iconBg = item.type === 'coins' ? 'rgba(250, 204, 21, 0.16)' : 'rgba(124, 92, 191, 0.16)'
@@ -277,7 +309,29 @@ export default function Store() {
           </div>
           <div className="sp-card-body">
             <p className="sp-card-title">{item.nombre}</p>
-            <p className="sp-card-description">{item.descripcion}</p>
+            {item.descripcion && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => alternarDescripcion(item.id)}
+                  aria-expanded={descripcionAbierta}
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 4,
+                    marginTop: 4, padding: 0, border: 'none', background: 'transparent',
+                    color: 'var(--text-muted)', fontSize: '0.72rem', fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {descripcionAbierta ? 'Ocultar' : 'Descripción'}
+                  {descripcionAbierta ? <HiChevronUp /> : <HiChevronDown />}
+                </button>
+                {descripcionAbierta && (
+                  <p className="sp-card-description" style={{ marginTop: 6, maxWidth: '92%' }}>
+                    {item.descripcion}
+                  </p>
+                )}
+              </>
+            )}
           </div>
         </div>
 
