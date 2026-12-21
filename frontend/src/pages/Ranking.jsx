@@ -21,13 +21,12 @@ import { GiJewelCrown, GiQueenCrown } from "react-icons/gi";
 import { CgCrown } from "react-icons/cg";
 import { RiUser3Fill } from "react-icons/ri";
 
-// Oro/plata/bronce para los primeros 3 lugares; el resto usa los colores de
-// texto normales de la app. texto colorea tanto la corona del podio como el
-// nombre en la lista 4-25; sombra le da un poco de profundidad a la corona.
+// Colores inspirados en las clasificaciones de movimientos de Chess.com:
+// brillante (1°), excelente (2°) y movimiento de libro (3°).
 const MEDALLAS = {
-  1: { texto: "#e9c86a", sombra: "rgba(229,193,88,0.55)" },
-  2: { texto: "#c7ccd6", sombra: "rgba(199,204,214,0.4)" },
-  3: { texto: "#d99a5f", sombra: "rgba(217,154,95,0.4)" },
+  1: { texto: "#2eddd5", sombra: "rgba(32,178,170,0.38)" },
+  2: { texto: "#96bcf4", sombra: "rgba(150,188,244,0.38)" },
+  3: { texto: "#95bb4a", sombra: "rgba(149,187,74,0.38)" },
 };
 
 // Corona en vez de esfera con inicial: 1er lugar joya, 2do reina, 3ro simple.
@@ -66,7 +65,7 @@ function ColumnaPodio({ fila }) {
       >
         {fila.nombre}
       </p>
-      <span style={{ fontSize: 11, fontWeight: 700, color: "var(--text-muted)", marginTop: 2, marginBottom: 8 }}>
+      <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-muted)", marginTop: 2, marginBottom: 8, letterSpacing: "0.01em" }}>
         {fila.puntos} pts
       </span>
       <div
@@ -77,7 +76,7 @@ function ColumnaPodio({ fila }) {
           display: "flex", alignItems: "flex-start", justifyContent: "center", paddingTop: 6,
         }}
       >
-        <span style={{ fontSize: 15, fontWeight: 800, color: medalla.texto }}>{fila.posicion}</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: medalla.texto }}>{fila.posicion}</span>
       </div>
     </div>
   );
@@ -110,56 +109,34 @@ function CredencialUsuario({ user, perfil, puntos }) {
 
   return (
     <div
+      className="ranking-credencial"
       style={{
         position: "relative",
         overflow: "hidden",
-        minHeight: 174,
-        borderRadius: 14,
-        padding: 16,
-        background: "linear-gradient(135deg, #fff9ef 0%, #fff4f4 58%, #edf7ff 100%)",
-        border: "2px solid #7b5cbf",
-        boxShadow: "0 10px 22px -15px rgba(123,92,191,0.48), 0 0 0 3px rgba(255,255,255,0.86) inset",
-        color: "#252936",
+        borderRadius: "var(--radius)",
+        padding: 18,
+        background: "linear-gradient(135deg, var(--surface2), var(--surface))",
+        border: "1px solid rgba(233,200,106,0.48)",
+        boxShadow: "0 0 8px rgba(233,200,106,0.08), 0 4px 16px -10px rgba(0,0,0,0.6)",
+        color: "var(--text)",
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          opacity: 0.14,
-          backgroundImage: "radial-gradient(circle, #7b5cbf 2px, transparent 2.5px), linear-gradient(135deg, transparent 76%, #ddd1f2 76%, #ddd1f2 78%, transparent 78%)",
-          backgroundSize: "34px 34px, 64px 64px",
-          pointerEvents: "none",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width: 7,
-          height: "100%",
-          background: "#7b5cbf",
-          boxShadow: "0 0 12px rgba(123,92,191,0.35)",
-          pointerEvents: "none",
-        }}
-      />
-      <div style={{ position: "relative", display: "flex", alignItems: "flex-start", gap: 14 }}>
+      <div className="ranking-credencial-fila" style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <div
+          className="ranking-credencial-avatar"
           style={{
-            width: 84,
-            height: 96,
-            borderRadius: 12,
+            width: 64,
+            height: 64,
+            borderRadius: "50%",
             overflow: "hidden",
             flexShrink: 0,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "linear-gradient(145deg, #dff3ff, #eee7f8)",
-            border: "3px solid #78c9ef",
-            boxShadow: "0 5px 14px rgba(79,155,197,0.18)",
+            background: "var(--surface2)",
+            border: "2px solid #7c5cbf",
             color: "#7b5cbf",
-            fontSize: 28,
+            fontSize: 24,
             fontWeight: 900,
           }}
         >
@@ -178,38 +155,9 @@ function CredencialUsuario({ user, perfil, puntos }) {
           )}
         </div>
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8, marginBottom: 7 }}>
-            <div style={{ minWidth: 0 }}>
-              <p style={{ margin: 0, fontSize: 8.5, fontWeight: 900, letterSpacing: "0.16em", color: "#7b5cbf", textTransform: "uppercase" }}>
-                PrepaiQ
-              </p>
-              <p style={{ margin: "2px 0 0", fontSize: 12.5, fontWeight: 900, letterSpacing: "0.03em", color: "#252936" }}>
-                POLÍMATA
-              </p>
-            </div>
-            <div
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: "50%",
-                flexShrink: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                border: "3px solid #2077c9",
-                boxShadow: "0 0 0 3px #dff3ff inset, 0 4px 10px rgba(32,119,201,0.22)",
-                background: "#2077c9",
-                fontSize: 7,
-                lineHeight: 1.08,
-                fontWeight: 900,
-                textAlign: "center",
-                color: "#ffffff",
-              }}
-            >
-            READY
-            </div>
-          </div>
-          <p style={{ margin: "0 0 2px", fontSize: 8, fontWeight: 800, letterSpacing: "0.12em", color: "#657083", textTransform: "uppercase" }}>Player / Callsign</p>
+          <p style={{ margin: "0 0 3px", fontSize: 11, fontWeight: 700, color: "var(--text-muted)" }}>
+            Tu posición esta semana
+          </p>
           <p
             title={nombre}
             style={{
@@ -218,11 +166,10 @@ function CredencialUsuario({ user, perfil, puntos }) {
               overflow: "hidden",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
-              fontSize: 16,
+              fontSize: 17,
               lineHeight: 1.15,
               fontWeight: 900,
-              color: "#252936",
-              textShadow: "0 2px 0 #ffffff",
+              color: "var(--text)",
             }}
           >
             {nombre}
@@ -230,76 +177,36 @@ function CredencialUsuario({ user, perfil, puntos }) {
         </div>
       </div>
       <div
+        className="ranking-credencial-datos"
         style={{
-          position: "relative",
           display: "grid",
-          gridTemplateColumns: "1.1fr 0.9fr",
-          gap: 8,
-          marginTop: 10,
-          paddingLeft: 98,
-        }}
-      >
-        <div>
-          <p style={{ margin: 0, fontSize: 7.5, fontWeight: 800, letterSpacing: "0.1em", color: "#657083", textTransform: "uppercase" }}>Player ID</p>
-          <p style={{ margin: "2px 0 0", fontSize: 10.5, fontWeight: 900, color: "#7b5cbf" }}>#{playerId}</p>
-        </div>
-        <div>
-          <p style={{ margin: 0, fontSize: 7.5, fontWeight: 800, letterSpacing: "0.1em", color: "#657083", textTransform: "uppercase" }}>Session / Date</p>
-          <p style={{ margin: "2px 0 0", fontSize: 10.5, fontWeight: 900, color: "#252936" }}>{semana}</p>
-        </div>
-      </div>
-      <div
-        style={{
-          position: "relative",
-          display: "flex",
+          gridTemplateColumns: "1fr auto",
           alignItems: "center",
-          justifyContent: "space-between",
-          gap: 10,
-          marginTop: 10,
-          paddingTop: 8,
-          borderTop: "1px dashed rgba(123,92,191,0.48)",
+          gap: 12,
+          marginTop: 16,
+          paddingTop: 14,
+          borderTop: "1px solid var(--surface2)",
         }}
       >
-        <div style={{ minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 7.5, fontWeight: 800, letterSpacing: "0.1em", color: "#657083", textTransform: "uppercase" }}>Class / Mode</p>
-          <p style={{ margin: "2px 0 0", fontSize: 9.5, fontWeight: 900, color: "#7b5cbf" }}>{nivel} · SOLITARIO</p>
+        <div>
+          <p style={{ margin: 0, fontSize: 11, color: "var(--text-muted)" }}>
+            {nivel}
+          </p>
+          <p style={{ margin: "3px 0 0", fontSize: 10, color: "var(--text-muted)", opacity: 0.75 }}>
+            #{playerId} · {semana}
+          </p>
         </div>
         <div
           style={{
             display: "inline-flex",
             alignItems: "baseline",
             gap: 4,
-            padding: "5px 8px",
-            borderRadius: 8,
-            border: "1px solid #7b5cbf",
-            background: "#eee7f8",
             flexShrink: 0,
           }}
         >
-          <span style={{ fontSize: 16, fontWeight: 950, color: "#252936" }}>{puntos}</span>
-          <span style={{ fontSize: 8.5, fontWeight: 900, color: "#7b5cbf" }}>PTS</span>
+          <span style={{ fontSize: 20, fontWeight: 800, letterSpacing: "-0.03em", color: "var(--text)" }}>{puntos}</span>
+          <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.04em", color: "var(--text-muted)" }}>PTS</span>
         </div>
-      </div>
-      <div
-        style={{
-          position: "relative",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 10,
-          marginTop: 8,
-        }}
-      >
-        <div
-          aria-hidden="true"
-          style={{
-            width: 92,
-            height: 18,
-            background: "repeating-linear-gradient(90deg, #252936 0 2px, transparent 2px 4px, #252936 4px 5px, transparent 5px 8px)",
-            opacity: 0.72,
-          }}
-        />
-        <span style={{ fontSize: 8, fontWeight: 950, letterSpacing: "0.12em", color: "#7b5cbf" }}>MAYOR CANTIDAD DE PUNTOS</span>
       </div>
     </div>
   );
@@ -403,7 +310,7 @@ function RankingSemanal() {
               <p style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 13.5, fontWeight: 600, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {fila.nombre}
               </p>
-              <span style={{ flexShrink: 0, fontSize: 12, fontWeight: 700, color: "var(--text-muted)" }}>
+              <span style={{ flexShrink: 0, fontSize: 12, fontWeight: 600, letterSpacing: "0.01em", color: "var(--text-muted)" }}>
                 {fila.puntos} pts
               </span>
             </div>

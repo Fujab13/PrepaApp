@@ -1,35 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../context/StoreContext'
 import { triggerVibration } from '../utils/haptics'
+import { FaCoins, FaGem, FaFlask, FaKey, FaMedkit, FaBatteryFull, FaRegFileAlt, FaBolt, FaSearch } from 'react-icons/fa'
+import { PiHexagonDuotone } from 'react-icons/pi'
 
-// Minijuego de cierre de unidad: la mecánica de "barrido" del radar
-// anterior (RadarMinijuego, ya borrado), pero sin puertas — en vez de
-// vigilar una entidad que se acerca, cada clic en "Escanear" hace que la
-// misma línea vertical cruce la pantalla UNA vez, revelando de golpe varios
-// puntos de recompensa (cada uno con su propio color de rareza) que estaban
-// ahí, invisibles, esperando el barrido.
+// Minijuego de cierre de unidad: cada inspección revela objetos dentro
+// de un contenedor con cuadrícula fija de inventario. Los objetos ocupan
+// casillas completas y pueden tener tamaños rectangulares o cuadrados.
 //
 // Reglas:
-//   1. Cada punto tiene un color de rareza (gris → verde → morado → dorado
+//   1. Cada objeto tiene un color de rareza (gris → verde → morado → dorado
 //      → rojo, cada vez más raro), y el color determina su rango de valor
 //      (ver COLORES_NORMAL/COLORES_DIFICIL abajo: el color se sortea
 //      primero, el valor se sortea después DENTRO del rango de ese color)
 //      — ya no son sorteos independientes como en la primera versión. En
 //      modo difícil se usa una tabla de pesos distinta, con dorado/rojo
 //      más probables.
-//   2. Hay 4 intentos de escaneo; cada uno reemplaza el resultado anterior
+//   2. Hay hasta 20 inspecciones; cada una reemplaza el resultado anterior
 //      por uno nuevo (no se acumulan). El alumno reclama la suma de lo que
 //      tenga revelado en pantalla, cuando guste, con "Reclamar" — si nunca
 //      reclama, no se otorga nada.
 
-const ANCHO = 360
-const ALTO = 360
 const INTENTOS_MAX = 20
 const PUNTOS_POR_ESCANEO = 4
-const DURACION_BARRIDO_MS = 1300
-const RADIO_BASE = 9
-const MARGEN = 26
-const FONDO_MONITOR = '#04152b' // azul oscuro tipo cuadrícula digital, fijo siempre (no cambia con el resultado)
+const CUADRICULA_COLUMNAS = 6
+const CUADRICULA_FILAS = 5
 
 // Colores de rareza: el peso se normaliza para sumar 100% (la probabilidad
 // real de cada uno es la del comentario). `valorMin`/`valorMax` son el
@@ -87,16 +82,77 @@ function generarValorParaColor(color) {
   return color.valorMin + Math.floor(Math.random() * rango)
 }
 
-function generarPunto(colores, probabilidadExtraRojo = 0) {
-  const color = generarColor(colores)
+const TIPOS_OBJETO = [
+  { ancho: 1, alto: 1, Icono: FaCoins, peso: 38 },
+  { ancho: 1, alto: 1, Icono: FaGem, peso: 28 },
+  { ancho: 2, alto: 1, Icono: FaKey, peso: 10 },
+  { ancho: 1, alto: 2, Icono: FaFlask, peso: 8 },
+  { ancho: 2, alto: 2, Icono: FaMedkit, peso: 8 },
+  { ancho: 3, alto: 1, Icono: FaBatteryFull, peso: 3 },
+  { ancho: 2, alto: 3, Icono: FaBolt, peso: 3 },
+  { ancho: 3, alto: 2, Icono: FaBatteryFull, peso: 1 },
+  { ancho: 3, alto: 3, Icono: FaMedkit, peso: 1 },
+]
+
+function colocarObjeto(celdasOcupadas, tipo) {
+  // Empaquetado compacto: recorre las casillas en orden superior-izquierdo
+  // y coloca el objeto en el primer espacio que pueda contenerlo sin
+  // superponerse ni dejar huecos debajo/de la izquierda del objeto.
+  for (let fila = 0; fila <= CUADRICULA_FILAS - tipo.alto; fila += 1) {
+    for (let columna = 0; columna <= CUADRICULA_COLUMNAS - tipo.ancho; columna += 1) {
+      const celdas = []
+      let libre = true
+
+      for (let y = fila; y < fila + tipo.alto; y += 1) {
+        for (let x = columna; x < columna + tipo.ancho; x += 1) {
+          const clave = `${x}-${y}`
+          if (celdasOcupadas.has(clave)) libre = false
+          celdas.push(clave)
+        }
+      }
+
+      if (!libre) continue
+
+      celdas.forEach((clave) => celdasOcupadas.add(clave))
+      return { columna, fila }
+    }
+  }
+
+  return null
+}
+
+function generarObjetoLoot(colores, probabilidadExtraRojo = 0, celdasOcupadas) {
+  const colorBase = generarColor(colores)
   const bonusRojo = Math.random() < probabilidadExtraRojo
+  const color = bonusRojo ? COLORES_NORMAL.find(c => c.id === 'rojo') : colorBase
+  const pesoTotal = TIPOS_OBJETO.reduce((total, tipo) => total + tipo.peso, 0)
+  let seleccion = Math.random() * pesoTotal
+  let tipo = TIPOS_OBJETO[0]
+  for (const candidato of TIPOS_OBJETO) {
+    seleccion -= candidato.peso
+    if (seleccion < 0) {
+      tipo = candidato
+      break
+    }
+  }
+  let posicion = colocarObjeto(celdasOcupadas, tipo)
+
+  if (!posicion) {
+    tipo = TIPOS_OBJETO[0]
+    posicion = colocarObjeto(celdasOcupadas, tipo)
+  }
+
+  if (!posicion) return null
+
   return {
-    x: MARGEN + Math.random() * (ANCHO - MARGEN * 2),
-    y: MARGEN + Math.random() * (ALTO - MARGEN * 2),
-    puntos: generarValorParaColor(bonusRojo ? COLORES_NORMAL.find(c => c.id === 'rojo') : color),
-    color: bonusRojo ? COLORES_NORMAL.find(c => c.id === 'rojo') : color,
-    revelado: false,
-    reveladoEn: null,
+    id: `${Date.now()}-${Math.random()}`,
+    puntos: generarValorParaColor(color),
+    color,
+    ancho: tipo.ancho,
+    alto: tipo.alto,
+    columna: posicion.columna,
+    fila: posicion.fila,
+    Icono: tipo.Icono,
   }
 }
 
@@ -109,152 +165,110 @@ export default function EscaneoRecompensa({ materiaId, unidad, totalUnidades, co
     : unidad === totalUnidades - 1
       ? 0.60
       : 0
-  const { reclamarRecompensaUnidad } = useStore()
-  const canvasRef = useRef(null)
-  const puntosRef = useRef([])
-  const sweepXRef = useRef(0)
-  const inicioBarridoRef = useRef(null)
-  const rafRef = useRef(null)
-  // dibujar() se invoca desde dentro de frame(), un closure creado en el
-  // momento del clic en "Escanear" — si leyera el estado "fase" de React
-  // directamente, se quedaría con el valor de ANTES del clic ('inactivo')
-  // durante toda la animación, porque setFase('escaneando') no cambia ese
-  // closure ya capturado. Un ref sí se lee "en vivo" en cada frame.
-  const enBarridoRef = useRef(false)
+  const { reclamarRecompensaUnidad, coins } = useStore()
+  const timeoutInspeccionRef = useRef(null)
+  const timeoutVentaRef = useRef(null)
+  const rafInspeccionRef = useRef(null)
 
   const [intentosUsados, setIntentosUsados] = useState(0)
   const [fase, setFase] = useState('inactivo') // 'inactivo' | 'escaneando' | 'revelado'
   const [resultado, setResultado] = useState([]) // copia final una vez revelado, para los chips + total
   const [reclamado, setReclamado] = useState(false)
+  const [objetos, setObjetos] = useState([])
+  const [vendiendo, setVendiendo] = useState(false)
+  const [posicionLupa, setPosicionLupa] = useState({ x: 0, y: -32 })
 
   const intentosRestantes = INTENTOS_MAX - intentosUsados
-  const puedeEscanear = intentosRestantes > 0 && fase !== 'escaneando' && !reclamado
-  const puedeReclamar = fase === 'revelado' && !reclamado
+  const puedeEscanear = intentosRestantes > 0 && fase !== 'escaneando' && !reclamado && !vendiendo
+  const puedeReclamar = fase === 'revelado' && !reclamado && !vendiendo
   // "Continuar" queda bloqueado hasta reclamar de verdad: no hay forma de
   // saltarse el minijuego sin llevarse las monedas. Rehacer una unidad ya
   // completada antes sí vuelve a pagar (a pedido, se quitó ese anti-farm —
   // ver reclamarRecompensaUnidad en StoreContext.jsx).
   const puedeContinuar = reclamado
   const total = resultado.reduce((a, p) => a + p.puntos, 0)
-
-  function dibujar(ctx, t) {
-    ctx.clearRect(0, 0, ANCHO, ALTO)
-    // Fondo siempre verde (pantalla de radar/sonar clásica) — fijo, no
-    // cambia según lo que se revele ni según el color del punto más raro.
-    ctx.fillStyle = FONDO_MONITOR
-    ctx.fillRect(0, 0, ANCHO, ALTO)
-
-    // Cuadrícula azul: líneas finas cada 20px y unas más marcadas cada 60px
-    // encima, para que se lea como una rejilla deliberada (el motivo visual
-    // de esta pantalla) y no solo una textura de fondo apenas perceptible.
-    ctx.strokeStyle = 'rgba(96, 165, 250, 0.22)'
-    ctx.lineWidth = 1
-    for (let x = 0; x <= ANCHO; x += 20) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, ALTO); ctx.stroke() }
-    for (let y = 0; y <= ALTO; y += 20) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(ANCHO, y + 0.5); ctx.stroke() }
-
-    ctx.strokeStyle = 'rgba(147, 197, 253, 0.35)'
-    ctx.lineWidth = 1
-    for (let x = 0; x <= ANCHO; x += 60) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, ALTO); ctx.stroke() }
-    for (let y = 0; y <= ALTO; y += 60) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(ANCHO, y + 0.5); ctx.stroke() }
-
-    // Puntos ya revelados: aparecen con un "pop" que decae en ~300ms.
-    for (const p of puntosRef.current) {
-      if (!p.revelado) continue
-      const edad = p.reveladoEn != null ? t - p.reveladoEn : 999
-      const bump = Math.max(0, 1 - edad / 300) * 0.7
-      const radio = RADIO_BASE * (1 + bump)
-      ctx.beginPath()
-      ctx.arc(p.x, p.y, radio, 0, Math.PI * 2)
-      ctx.fillStyle = p.color.color
-      ctx.shadowColor = p.color.color
-      ctx.shadowBlur = 8 + bump * 14
-      ctx.fill()
-      ctx.shadowBlur = 0
-
-      ctx.fillStyle = '#04120c'
-      ctx.font = 'bold 10px sans-serif'
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      ctx.fillText(String(p.puntos), p.x, p.y + 0.5)
-    }
-
-    // Línea de barrido, solo mientras está activa.
-    if (enBarridoRef.current) {
-      ctx.strokeStyle = colorAcento
-      ctx.shadowColor = colorAcento
-      ctx.shadowBlur = 8
-      ctx.lineWidth = 2
-      ctx.beginPath()
-      ctx.moveTo(sweepXRef.current, 0)
-      ctx.lineTo(sweepXRef.current, ALTO)
-      ctx.stroke()
-      ctx.shadowBlur = 0
-    }
-  }
+  const jugadasUsadas = intentosUsados
+  const porcentajeJugada = Math.min(100, (jugadasUsadas / INTENTOS_MAX) * 100)
 
   useEffect(() => {
-    return () => cancelAnimationFrame(rafRef.current)
-  }, [])
-
-  // Primer escaneo automático: `escanear` de este render ve el estado
-  // recién montado (fase 'inactivo', 0 intentos usados) — solo hace falta
-  // una vez, por eso el array de dependencias vacío.
-  useEffect(() => {
-    escanear()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      clearTimeout(timeoutInspeccionRef.current)
+      clearTimeout(timeoutVentaRef.current)
+      cancelAnimationFrame(rafInspeccionRef.current)
+    }
   }, [])
 
   function escanear() {
     if (!puedeEscanear) return
+    clearTimeout(timeoutInspeccionRef.current)
+    const celdasOcupadas = new Set()
+    const candidatos = []
 
-    puntosRef.current = Array.from({ length: PUNTOS_POR_ESCANEO }, () => generarPunto(colores, probabilidadExtraRojo))
-    sweepXRef.current = 0
-    inicioBarridoRef.current = null
-    enBarridoRef.current = true
+    for (let i = 0; i < PUNTOS_POR_ESCANEO; i += 1) {
+      const objeto = generarObjetoLoot(colores, probabilidadExtraRojo, celdasOcupadas)
+      if (objeto) candidatos.push(objeto)
+    }
+
+    // Ordenarlos por tamaño antes de empaquetarlos garantiza que los objetos
+    // grandes crean el bloque superior-izquierdo y los pequeños llenan los
+    // huecos restantes. Nunca se superponen ni quedan desplazados entre filas.
+    candidatos.sort((a, b) => {
+      const areaA = a.ancho * a.alto
+      const areaB = b.ancho * b.alto
+      return areaB - areaA
+    })
+
+    const celdasCompactas = new Set()
+    const nuevosObjetos = candidatos.map((objeto) => {
+      const posicion = colocarObjeto(celdasCompactas, objeto)
+      if (!posicion) return null
+      return { ...objeto, columna: posicion.columna, fila: posicion.fila }
+    }).filter(Boolean)
+
+    setObjetos(nuevosObjetos)
+    setResultado([])
     setFase('escaneando')
     setReclamado(false)
-    setResultado([])
     setIntentosUsados((n) => n + 1)
+    triggerVibration('success')
 
-    const ctx = canvasRef.current.getContext('2d')
+    const inicio = performance.now()
+    const duracion = 1800
+    const inicioAngulo = -Math.PI / 2
+    const vueltasYMedia = Math.PI * 3
 
-    function frame(t) {
-      if (inicioBarridoRef.current == null) inicioBarridoRef.current = t
-      const progreso = Math.min(1, (t - inicioBarridoRef.current) / DURACION_BARRIDO_MS)
-      sweepXRef.current = progreso * ANCHO
-
-      let huboRevelacionNueva = false
-      for (const p of puntosRef.current) {
-        if (!p.revelado && sweepXRef.current >= p.x) {
-          p.revelado = true
-          p.reveladoEn = t
-          huboRevelacionNueva = true
-        }
-      }
-      if (huboRevelacionNueva) triggerVibration('success')
-
-      dibujar(ctx, t)
-
+    function animarLupa(tiempo) {
+      const progreso = Math.min(1, (tiempo - inicio) / duracion)
+      const angulo = inicioAngulo + vueltasYMedia * progreso
+      setPosicionLupa({
+        x: Math.cos(angulo) * 32,
+        y: Math.sin(angulo) * 32,
+      })
       if (progreso < 1) {
-        rafRef.current = requestAnimationFrame(frame)
-      } else {
-        // Por si algún punto quedó justo en el borde y el redondeo lo dejó
-        // sin marcar, se fuerza a que termine el barrido con todo revelado.
-        puntosRef.current.forEach((p) => { if (!p.revelado) { p.revelado = true; p.reveladoEn = t } })
-        enBarridoRef.current = false
-        dibujar(ctx, t)
-        setResultado(puntosRef.current.map((p) => ({ puntos: p.puntos, color: p.color })))
-        setFase('revelado')
+        rafInspeccionRef.current = requestAnimationFrame(animarLupa)
       }
     }
 
-    rafRef.current = requestAnimationFrame(frame)
+    rafInspeccionRef.current = requestAnimationFrame(animarLupa)
+
+    timeoutInspeccionRef.current = setTimeout(() => {
+      setResultado(nuevosObjetos.map((objeto) => ({ puntos: objeto.puntos, color: objeto.color })))
+      setFase('revelado')
+    }, 1800)
   }
 
   function reclamar() {
     if (!puedeReclamar) return
-    reclamarRecompensaUnidad(materiaId, unidad, total)
-    setReclamado(true)
+    setVendiendo(true)
+    triggerVibration('success')
+    timeoutVentaRef.current = setTimeout(() => {
+      reclamarRecompensaUnidad(materiaId, unidad, total)
+      setVendiendo(false)
+      setReclamado(true)
+      setObjetos([])
+      setResultado([])
+      setFase('inactivo')
+    }, 850)
   }
 
   return (
@@ -263,38 +277,187 @@ export default function EscaneoRecompensa({ materiaId, unidad, totalUnidades, co
       boxSizing: 'border-box', padding: '28px 20px calc(88px + env(safe-area-inset-bottom, 0px))', alignItems: 'center',
       justifyContent: 'center', gap: 14, textAlign: 'center', minHeight: '100dvh',
     }}>
-      <div>
-        <p style={{ margin: 0, fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700 }}>
-          Unidad {unidad} completada
-        </p>
-        <h1 style={{ margin: '4px 0 0', fontSize: '1.15rem', fontWeight: 800, color: 'var(--text)' }}>
-          Escanea tu recompensa
-        </h1>
-        {precisionAlta && (
-          <p style={{ margin: '6px 0 0', fontSize: 11.5, fontWeight: 700, color: '#ef4444' }}>
-            +93% de precisión: el escaneo casi seguro saca algo rojo
+      <div style={{
+        width: '100%',
+        maxWidth: 420,
+        display: 'flex',
+        alignItems: 'flex-end',
+        justifyContent: 'space-between',
+        gap: 12,
+      }}>
+        <div style={{ textAlign: 'left' }}>
+          <p style={{ margin: 0, fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700 }}>
+            Unidad completada
           </p>
-        )}
+          <h1 style={{ margin: '4px 0 0', fontSize: '1.15rem', fontWeight: 800, color: 'var(--text)' }}>
+            Inspecciona el contenedor
+          </h1>
+          {precisionAlta && (
+            <p style={{ margin: '6px 0 0', fontSize: 11.5, fontWeight: 700, color: '#ef4444' }}>
+              +93% de precisión: el escaneo casi seguro saca algo rojo
+            </p>
+          )}
+        </div>
+        <div
+          className={vendiendo ? 'loot-saldo loot-saldo-vendiendo' : 'loot-saldo'}
+          aria-live="polite"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            flexShrink: 0,
+            minHeight: 36,
+            color: 'var(--text)',
+            fontSize: '0.88rem',
+            fontWeight: 700,
+          }}
+        >
+          <PiHexagonDuotone style={{ color: '#facc15', fontSize: '1.05rem' }} />
+          <span>{vendiendo ? `${coins}  +${total}` : coins}</span>
+        </div>
       </div>
 
-      <canvas
-        ref={canvasRef}
-        width={ANCHO}
-        height={ALTO}
-        style={{ width: '100%', maxWidth: 420, aspectRatio: '1 / 1', objectFit: 'contain', borderRadius: 12, border: '2px solid var(--surface2)' }}
-      />
+      <div
+        aria-label="Contenedor de recompensas"
+        style={{
+          position: 'relative',
+          width: '100%',
+          maxWidth: 420,
+          aspectRatio: '6 / 5',
+          display: 'grid',
+          gridTemplateColumns: `repeat(${CUADRICULA_COLUMNAS}, 1fr)`,
+          gridTemplateRows: `repeat(${CUADRICULA_FILAS}, 1fr)`,
+          gap: 0,
+          padding: 8,
+          boxSizing: 'border-box',
+          borderRadius: 12,
+          border: `1px solid ${colorAcento}55`,
+          backgroundImage:
+            'linear-gradient(rgba(124,92,191,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(124,92,191,0.18) 1px, transparent 1px), linear-gradient(145deg, rgba(124,92,191,0.12), var(--surface2))',
+          backgroundSize: `calc((100% - 16px) / ${CUADRICULA_COLUMNAS}) calc((100% - 16px) / ${CUADRICULA_FILAS}), calc((100% - 16px) / ${CUADRICULA_COLUMNAS}) calc((100% - 16px) / ${CUADRICULA_FILAS}), 100% 100%`,
+          backgroundPosition: '8px 8px, 8px 8px, 0 0',
+          boxShadow: fase === 'escaneando' ? `0 0 22px ${colorAcento}22` : 'none',
+          transition: 'box-shadow 180ms ease',
+        }}
+      >
+        {fase === 'escaneando' && (
+          <div
+            aria-label="Inspeccionando contenedor"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 5,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 11,
+              background: 'rgba(15,15,26,0.38)',
+              pointerEvents: 'none',
+            }}
+          >
+            <FaSearch
+              style={{
+                position: 'absolute',
+                left: '50%',
+                top: '50%',
+                fontSize: 30,
+                color: colorAcento,
+                transform: `translate(calc(-50% + ${posicionLupa.x}px), calc(-50% + ${posicionLupa.y}px))`,
+                transition: 'none',
+              }}
+            />
+          </div>
+        )}
+        {fase === 'inactivo' && (
+          <div style={{
+            gridColumn: '1 / -1',
+            gridRow: '1 / -1',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--text-muted)',
+            fontSize: 12,
+            fontWeight: 700,
+            letterSpacing: '0.04em',
+          }}>
+            Contenedor cerrado
+          </div>
+        )}
+
+        {objetos.map((objeto, indice) => {
+          const IconoObjeto = objeto.Icono
+          return (
+            <div
+              key={objeto.id}
+              style={{
+                gridColumn: `${objeto.columna + 1} / span ${objeto.ancho}`,
+                gridRow: `${objeto.fila + 1} / span ${objeto.alto}`,
+                minWidth: 0,
+                minHeight: 0,
+                boxSizing: 'border-box',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 2,
+                borderRadius: 6,
+                border: `1px solid ${objeto.color.color}88`,
+                background: `${objeto.color.color}18`,
+                color: objeto.color.color,
+                boxShadow: `0 0 12px ${objeto.color.color}18`,
+                opacity: fase === 'revelado' ? 1 : vendiendo ? 0 : 0,
+                transform: vendiendo
+                  ? 'scale(0.08) translateY(-150px)'
+                  : fase === 'revelado'
+                    ? 'scale(1)'
+                    : 'scale(0.82)',
+                transition: `opacity 220ms ease ${vendiendo ? indice * 35 : indice * 55}ms, transform ${vendiendo ? 650 : 220}ms ease ${vendiendo ? indice * 35 : indice * 55}ms`,
+                overflow: 'hidden',
+              }}
+            >
+              <IconoObjeto
+                aria-hidden="true"
+                style={{
+                  fontSize: objeto.ancho * objeto.alto >= 6 ? 24 : objeto.ancho * objeto.alto >= 4 ? 20 : objeto.ancho > 1 || objeto.alto > 1 ? 18 : 16,
+                }}
+              />
+              <span style={{ fontSize: 10, lineHeight: 1, fontWeight: 800 }}>
+                +{objeto.puntos}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+
+      <div style={{
+        width: '100%',
+        maxWidth: 420,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 5,
+      }}>
+        <div style={{
+          width: '100%',
+          height: 6,
+          background: 'var(--surface2)',
+          borderRadius: 999,
+          overflow: 'hidden',
+        }}>
+          <div style={{
+            height: '100%',
+            width: `${porcentajeJugada}%`,
+            borderRadius: 999,
+            background: 'linear-gradient(90deg, #4f8ef7, #7c5cbf)',
+            transition: 'width 0.35s ease',
+          }} />
+        </div>
+      </div>
 
       <div style={{ minHeight: 22, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-        {fase === 'revelado' && resultado.map((p, i) => (
-          <span key={i} style={{
-            fontSize: 11.5, fontWeight: 700, color: p.color.color,
-            background: `${p.color.color}22`, padding: '3px 8px', borderRadius: 8,
-          }}>
-            +{p.puntos}
-          </span>
-        ))}
         {fase === 'revelado' && (
-          <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--text)' }}>= {total} total</span>
+          <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--text)' }}>
+            {vendiendo ? 'Convirtiendo recompensas…' : `Resultado: ${total} monedas`}
+          </span>
         )}
       </div>
 
@@ -312,7 +475,7 @@ export default function EscaneoRecompensa({ materiaId, unidad, totalUnidades, co
             opacity: puedeEscanear ? 1 : 0.6,
           }}
         >
-          Escanear
+          {fase === 'revelado' ? 'Volver a inspeccionar' : 'Inspeccionar'}
         </button>
         <button
           type="button"
@@ -328,7 +491,7 @@ export default function EscaneoRecompensa({ materiaId, unidad, totalUnidades, co
             boxShadow: puedeReclamar ? '0 8px 20px -8px rgba(34,197,94,0.6)' : 'none',
           }}
         >
-          Reclamar
+          {vendiendo ? 'Vendiendo…' : 'Vender'}
         </button>
       </div>
 

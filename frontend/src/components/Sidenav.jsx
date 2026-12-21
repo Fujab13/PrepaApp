@@ -15,14 +15,16 @@ import {
 } from '../services/pushNotifications'
 
 import { FaCreditCard } from "react-icons/fa6";
-import { FaUserGraduate, FaPaw } from "react-icons/fa";
+import { FaPaw } from "react-icons/fa";
 import { LiaCartPlusSolid } from "react-icons/lia";
 import { PiShoppingCart } from "react-icons/pi";
 import { SlUser } from "react-icons/sl";
 import { PiShoppingCartSimpleFill } from "react-icons/pi";
 import { RiUser3Fill } from "react-icons/ri";
 import { FaClock } from "react-icons/fa6";
-import { MdSdStorage, MdLibraryBooks } from "react-icons/md";
+import { MdLibraryBooks } from "react-icons/md";
+import { IoIosPodium } from "react-icons/io";
+import { BsFillBackpackFill } from "react-icons/bs";
 import { FaVolumeUp, FaVolumeMute } from "react-icons/fa";
 import { PiChalkboardTeacher } from "react-icons/pi";
 import { HiOutlineCog6Tooth, HiOutlineShieldCheck, HiOutlineUserPlus, HiOutlineFlag, HiOutlineClipboardDocumentList, HiOutlineArrowDownTray, HiOutlineBell, HiOutlineBellSlash } from "react-icons/hi2";
@@ -274,7 +276,7 @@ export default function Sidenav({ open, onClose }) {
               display: 'flex', alignItems: 'center', justifyindex: 'center',
               justifyContent: 'center', flexShrink: 0
             }}>
-              <FaUserGraduate />
+              <IoIosPodium />
             </span>
             <span>Ranking</span>
           </button>
@@ -334,7 +336,7 @@ export default function Sidenav({ open, onClose }) {
               display: 'flex', alignItems: 'center', justifyindex: 'center',
               justifyContent: 'center', flexShrink: 0
             }}>
-              <MdSdStorage />
+              <BsFillBackpackFill />
             </span>
             <span>Inventario</span>
           </button>

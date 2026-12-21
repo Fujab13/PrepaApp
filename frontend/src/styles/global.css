@@ -224,6 +224,60 @@ display: flex;
   line-height: 1.4;
 }
 /*---------------------------------------------------------------*/
+
+@keyframes loot-lupa-orbita {
+  0% { transform: translate(0, -32px); }
+  11.11% { transform: translate(28px, -16px); }
+  22.22% { transform: translate(28px, 16px); }
+  33.33% { transform: translate(0, 32px); }
+  44.44% { transform: translate(-28px, 16px); }
+  55.56% { transform: translate(-28px, -16px); }
+  66.67% { transform: translate(0, -32px); }
+  77.78% { transform: translate(28px, -16px); }
+  88.89% { transform: translate(28px, 16px); }
+  100% { transform: translate(0, 32px); }
+}
+
+.loot-inspeccionando {
+  animation: loot-lupa-orbita 1800ms ease-in-out both;
+}
+
+@keyframes loot-saldo-subida {
+  0% {
+    transform: scale(0.85);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.loot-saldo-vendiendo {
+  animation: loot-saldo-subida 420ms ease-out 450ms both;
+}
+
+@media (orientation: portrait) {
+  .ranking-credencial {
+    padding: 12px !important;
+  }
+
+  .ranking-credencial-fila {
+    gap: 10px !important;
+  }
+
+  .ranking-credencial-avatar {
+    width: 48px !important;
+    height: 48px !important;
+    font-size: 20px !important;
+  }
+
+  .ranking-credencial-datos {
+    margin-top: 10px !important;
+    padding-top: 8px !important;
+  }
+}
 .auth-input {
   width: 100%;
   background: var(--surface2);
