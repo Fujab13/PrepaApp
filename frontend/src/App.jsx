@@ -21,6 +21,7 @@ const Mascota = lazy(() => import('./pages/Mascota'));
 const FormularioArea = lazy(() => import('./pages/FormularioArea'));
 const InformeResultados = lazy(() => import('./pages/InformeResultados'));
 const Ranking = lazy(() => import('./pages/Ranking'));
+const LandingPage = lazy(() => import('./pages/LandingPage'));
 // Páginas del apartado de tutorías (alumnos, maestros, ofertas y su
 // administración): inactivo por ahora, ver RUTAS_TUTORIAS_INACTIVAS abajo.
 // const AlumnosOfertas = lazy(() => import('./pages/AlumnosOfertas'));
@@ -123,6 +124,7 @@ export default function App() {
         <Route path="/formulario-area" element={<Suspense fallback={<FormularioAreaSkeleton />}><FormularioArea /></Suspense>} />
         <Route path="/informe-resultados" element={<InformeResultados />} />
         <Route path="/ranking" element={<Suspense fallback={<RankingSkeleton />}><Ranking /></Suspense>} />
+        <Route path="/landing-page" element={<LandingPage />} />
         {/* Nombre anterior de /ranking (de cuando era el menú de tutorías):
             se conserva como redirect por marcadores o enlaces viejos. */}
         <Route path="/tutorias" element={<Navigate to="/ranking" replace />} />

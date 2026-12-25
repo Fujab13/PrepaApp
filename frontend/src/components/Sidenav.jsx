@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useBackDismiss } from '../hooks/useBackDismiss'
 import { supabase } from '../services/supabaseClient'
 import { useAuth } from '../context/AuthContext'
@@ -15,7 +15,7 @@ import {
 } from '../services/pushNotifications'
 
 import { FaCreditCard } from "react-icons/fa6";
-import { FaPaw } from "react-icons/fa";
+import { FaPaw, FaHome } from "react-icons/fa";
 import { LiaCartPlusSolid } from "react-icons/lia";
 import { PiShoppingCart } from "react-icons/pi";
 import { SlUser } from "react-icons/sl";
@@ -27,11 +27,12 @@ import { IoIosPodium } from "react-icons/io";
 import { BsFillBackpackFill } from "react-icons/bs";
 import { FaVolumeUp, FaVolumeMute } from "react-icons/fa";
 import { PiChalkboardTeacher } from "react-icons/pi";
-import { HiOutlineCog6Tooth, HiOutlineShieldCheck, HiOutlineUserPlus, HiOutlineFlag, HiOutlineClipboardDocumentList, HiOutlineArrowDownTray, HiOutlineBell, HiOutlineBellSlash } from "react-icons/hi2";
+import { HiOutlineCog6Tooth, HiOutlineShieldCheck, HiOutlineUserPlus, HiOutlineFlag, HiOutlineClipboardDocumentList, HiOutlineArrowDownTray, HiOutlineBell, HiOutlineBellSlash, HiOutlineSparkles } from "react-icons/hi2";
 
 
 export default function Sidenav({ open, onClose }) {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const { user, esAdmin } = useAuth()
   const music = useMusic()
   const [hoveredBtn, setHoveredBtn] = useState(null);
@@ -259,7 +260,50 @@ export default function Sidenav({ open, onClose }) {
 
         {/* Cuerpo con Scroll para las materias si exceden la pantalla */}
         <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8, paddingRight: '4px' }}>
-          
+          {pathname === '/' && (
+            <button
+              type="button"
+              onClick={() => ir('/landing-page')}
+              onMouseEnter={() => setHoveredBtn('landing-page')}
+              onMouseLeave={() => setHoveredBtn(null)}
+              className="btn-sidernav"
+              style={{ order: 1 }}
+            >
+              <span style={{
+                fontSize: '1.1rem',
+                width: '32px', height: '32px',
+                background: 'transparent',
+                color: '#b89cf1',
+                display: 'flex', alignItems: 'center',
+                justifyContent: 'center', flexShrink: 0
+              }}>
+                <HiOutlineSparkles />
+              </span>
+              <span>Landing page</span>
+            </button>
+          )}
+          {pathname === '/landing-page' && (
+            <button
+              type="button"
+              onClick={() => ir('/')}
+              onMouseEnter={() => setHoveredBtn('home')}
+              onMouseLeave={() => setHoveredBtn(null)}
+              className="btn-sidernav"
+              style={{ order: 1 }}
+            >
+              <span style={{
+                fontSize: '1.1rem',
+                width: '32px', height: '32px',
+                background: 'transparent',
+                color: '#b89cf1',
+                display: 'flex', alignItems: 'center',
+                justifyContent: 'center', flexShrink: 0
+              }}>
+                <FaHome />
+              </span>
+              <span>Lecciones</span>
+            </button>
+          )}
 
           {/* Botón Ranking */}
           <button
@@ -267,6 +311,7 @@ export default function Sidenav({ open, onClose }) {
             onMouseEnter={() => setHoveredBtn('ranking')}
             onMouseLeave={() => setHoveredBtn(null)}
             className="btn-sidernav"
+            style={{ order: 3 }}
           >
             <span style={{
               fontSize: '1.1rem',
@@ -287,6 +332,7 @@ export default function Sidenav({ open, onClose }) {
             onMouseEnter={() => setHoveredBtn('examen')}
             onMouseLeave={() => setHoveredBtn(null)}
             className="btn-sidernav"
+            style={{ order: 2 }}
           >
             <span style={{
               fontSize: '1.1rem',
@@ -307,6 +353,7 @@ export default function Sidenav({ open, onClose }) {
             onMouseEnter={() => setHoveredBtn('formulario-area')}
             onMouseLeave={() => setHoveredBtn(null)}
             className="btn-sidernav"
+            style={{ order: 4 }}
           >
             <span style={{
               fontSize: '1.1rem',
@@ -327,6 +374,7 @@ export default function Sidenav({ open, onClose }) {
             onMouseEnter={() => setHoveredBtn('inventario')}
             onMouseLeave={() => setHoveredBtn(null)}
             className="btn-sidernav"
+            style={{ order: 6 }}
           >
             <span style={{
               fontSize: '1.1rem',
@@ -348,6 +396,7 @@ export default function Sidenav({ open, onClose }) {
             onMouseEnter={() => setHoveredBtn('mascota')}
             onMouseLeave={() => setHoveredBtn(null)}
             className="btn-sidernav"
+            style={{ order: 5 }}
           >
             <span style={{
               fontSize: '1.1rem',
@@ -369,6 +418,7 @@ export default function Sidenav({ open, onClose }) {
             onMouseEnter={() => setHoveredBtn('tienda')}
             onMouseLeave={() => setHoveredBtn(null)}
             className="btn-sidernav"
+            style={{ order: 7 }}
           >
             <span style={{
               fontSize: '1.1rem',

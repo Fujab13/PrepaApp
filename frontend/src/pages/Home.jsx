@@ -143,21 +143,36 @@ export default function Home() {
           justifyContent: 'center',
           opacity: 0.9
         }}>
-          <img 
-            src="/logo.png" 
-            alt="Logo" 
-            style={{ 
-              width: '30px', 
-              height: '30px', 
-              objectFit: 'contain' 
-            }} 
+          <img
+            src="/logo.png"
+            alt="Logo"
+            style={{
+              width: '30px',
+              height: '30px',
+              objectFit: 'contain'
+            }}
           />
-
         </span>
 
-        <span className="home-marca-animada">
+        <button
+          type="button"
+          className="home-marca-animada"
+          data-gamificacion="manual"
+          onClick={() => {
+            triggerVibration('light')
+            navigate('/landing-page')
+          }}
+          aria-label="Abrir presentación de PrepaiQ"
+          style={{
+            border: 0,
+            background: 'transparent',
+            padding: 0,
+            cursor: 'pointer',
+            color: 'inherit'
+          }}
+        >
           <MarcaPrepaiQ as="h1" size="1.4rem" />
-        </span>
+        </button>
         <div className="page-topbar-actions">
           <button className="util-btn"
           title="Déjanos tu feedback"

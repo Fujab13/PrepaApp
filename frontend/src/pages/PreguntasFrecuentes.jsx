@@ -66,32 +66,32 @@ export default function PreguntasFrecuentes() {
 
       <main className="page-content-compact" style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingBottom: 40 }}>
         {PREGUNTAS.map((grupo, grupoIndex) => (
-          <section key={grupo.categoria} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <h3 style={{ margin: '4px 0 0 4px', fontSize: '0.72rem', letterSpacing: '1.2px', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+          <section key={grupo.categoria} className="acordeon-seccion">
+            <h3 className="acordeon-titulo">
               {grupo.categoria}
             </h3>
-            <div style={{ borderRadius: 'var(--radius)', overflow: 'hidden', background: 'var(--surface2)', border: '1px solid var(--border)' }}>
+            <div className="acordeon-lista">
               {grupo.preguntas.map(([pregunta, respuesta], preguntaIndex) => {
                 const id = `${grupoIndex}-${preguntaIndex}`
                 const abiertaActual = abierta === id
                 return (
-                  <div key={pregunta} style={{ borderTop: preguntaIndex > 0 ? '1px solid var(--border)' : 'none' }}>
+                  <article key={pregunta} className={`acordeon-item${abiertaActual ? ' open' : ''}`}>
                     <button
                       type="button"
+                      className="acordeon-boton"
                       aria-expanded={abiertaActual}
                       aria-controls={`respuesta-${id}`}
                       onClick={() => setAbierta(abiertaActual ? null : id)}
-                      style={{ width: '100%', minHeight: 58, padding: '14px 16px', border: 0, background: 'transparent', color: 'var(--text)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', fontFamily: 'inherit', fontSize: '0.88rem', fontWeight: 700 }}
                     >
                       <span style={{ flex: 1 }}>{pregunta}</span>
-                      <FiChevronDown aria-hidden="true" style={{ flexShrink: 0, fontSize: '1.15rem', color: 'var(--text-muted)', transform: abiertaActual ? 'rotate(180deg)' : 'none', transition: 'transform 160ms ease' }} />
+                      <FiChevronDown aria-hidden="true" />
                     </button>
                     {abiertaActual && (
-                      <div id={`respuesta-${id}`} style={{ padding: '0 16px 16px', fontSize: '0.86rem', lineHeight: 1.65, color: 'var(--text-muted)' }}>
+                      <div id={`respuesta-${id}`} className="acordeon-respuesta">
                         {respuesta}
                       </div>
                     )}
-                  </div>
+                  </article>
                 )
               })}
             </div>
