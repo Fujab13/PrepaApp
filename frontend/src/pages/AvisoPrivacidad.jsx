@@ -4,9 +4,11 @@
 // casilla de consentimiento del registro y del Formulario de área (en otra
 // pestaña, para no perder lo que el alumno ya escribió) y desde Ajustes.
 
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { SECCIONES, VERSION_AVISO } from '../data/avisoPrivacidad'
 import { AiOutlineClose } from 'react-icons/ai'
+import { FiChevronDown } from 'react-icons/fi'
 
 const fechaLegible = new Date(`${VERSION_AVISO}T12:00:00`).toLocaleDateString('es-MX', {
   day: 'numeric', month: 'long', year: 'numeric',
@@ -14,6 +16,7 @@ const fechaLegible = new Date(`${VERSION_AVISO}T12:00:00`).toLocaleDateString('e
 
 export default function AvisoPrivacidad() {
   const navigate = useNavigate()
+  const [abierta, setAbierta] = useState(0)
 
   // Abierta en pestaña nueva (desde una casilla) no hay "atrás": se va a Home.
   const salir = () => (window.history.length > 1 ? navigate(-1) : navigate('/'))
@@ -32,21 +35,39 @@ export default function AvisoPrivacidad() {
           Última actualización: {fechaLegible}
         </p>
 
-        {SECCIONES.map(sec => (
-          <section key={sec.titulo} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700, color: 'var(--text)' }}>{sec.titulo}</h3>
-            {sec.lista && (
-              <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {sec.lista.map(item => (
-                  <li key={item} style={{ fontSize: '0.88rem', lineHeight: 1.55, color: 'var(--text-muted)' }}>{item}</li>
-                ))}
-              </ul>
-            )}
-            {sec.parrafos?.map(p => (
-              <p key={p} style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.6, color: 'var(--text-muted)' }}>{p}</p>
-            ))}
-          </section>
-        ))}
+        <div className="acordeon-lista">
+          {SECCIONES.map((sec, indice) => {
+            const abiertaActual = abierta === indice
+            return (
+              <article key={sec.titulo} className={`acordeon-item${abiertaActual ? ' open' : ''}`}>
+                <button
+                  type="button"
+                  className="acordeon-boton"
+                  aria-expanded={abiertaActual}
+                  aria-controls={`privacidad-${indice}`}
+                  onClick={() => setAbierta(abiertaActual ? null : indice)}
+                >
+                  <span style={{ flex: 1 }}>{sec.titulo}</span>
+                  <FiChevronDown aria-hidden="true" />
+                </button>
+                {abiertaActual && (
+                  <div id={`privacidad-${indice}`} className="acordeon-respuesta">
+                    {sec.lista && (
+                      <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        {sec.lista.map(item => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {sec.parrafos?.map(p => (
+                      <p key={p} style={{ margin: sec.lista ? '12px 0 0' : 0 }}>{p}</p>
+                    ))}
+                  </div>
+                )}
+              </article>
+            )
+          })}
+        </div>
       </main>
     </div>
   )
